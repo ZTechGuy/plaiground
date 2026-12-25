@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Beam's Creative Playground — Merry Christmas 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0e1a;
+    color: #e8e8f0;
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+    height: 100vh;
+  }
+  canvas { display: block; }
+  .overlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+    text-align: center;
+    z-index: 10;
+  }
+  h1 {
+    font-size: 2.6rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 30px rgba(255,200,120,0.4);
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    font-size: 1.1rem;
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .hint {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.85rem; opacity: 0.5;
+    pointer-events: none;
+  }
+  @media (max-width: 600px) {
+    h1 { font-size: 1.8rem; }
+    .subtitle { font-size: 0.95rem; }
+    .hint { font-size: 0.75rem; bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="overlay">
+  <h1>❄ Merry Christmas ❄</h1>
+  <div class="subtitle">A quiet playground of light and motion</div>
+</div>
+<div class="hint">move your mouse · click to summon a star</div>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let W, H;
+function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+const particles = [];
+const stars = [];
+const mouse = { x: -1000, y: -1000 };
+
+function spawnParticle(x, y, burst=false){
+  const angle = Math.random()*Math.PI*2;
+  const speed = burst ? 2+Math.random()*4 : 0.3+Math.random()*0.8;
+  particles.push({
+    x, y,
+    vx: Math.cos(angle)*speed,
+    vy: Math.sin(angle)*speed,
+    life: 1,
+    decay: 0.005+Math.random()*0.012,
+    size: 1+Math.random()*2.5,
+    hue: 20+Math.random()*40,
+    sparkle: Math.random()<0.3
+  });
+}
+
+// initial gentle snow
+for(let i=0;i<120;i++){
+  particles.push({
+    x: Math.random()*1920, y: Math.random()*1080,
+    vx: (Math.random()-0.5)*0.4,
+    vy: 0.3+Math.random()*0.7,
+    life: 1, decay: 0,
+    size: 0.8+Math.random()*2,
+    hue: 0, sparkle: false, eternal: true
+  });
+}
+
+window.addEventListener('mousemove', e=>{ mouse.x=e.clientX; mouse.y=e.clientY; });
+window.addEventListener('touchmove', e=>{ const t=e.touches[0]; mouse.x=t.clientX; mouse.y=t.clientY; }, {passive:true});
+window.addEventListener('touchstart', e=>{ const t=e.touches[0]; mouse.x=t.clientX; mouse.y=t.clientY; for(let i=0;i<40;i++) spawnParticle(t.clientX, t.clientY, true); stars.push({ x:t.clientX, y:t.clientY, t:0 }); }, {passive:true});
+window.addEventListener('click', e=>{
+  for(let i=0;i<40;i++) spawnParticle(e.clientX, e.clientY, true);
+  stars.push({ x:e.clientX, y:e.clientY, t:0 });
+});
+
+function drawStar(x,y,r,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const a = (i*Math.PI)/5;
+    const rad = i%2===0 ? r : r*0.4;
+    ctx.lineTo(Math.cos(a)*rad, Math.sin(a)*rad);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+let t=0;
+function loop(){
+  t+=0.016;
+  // soft fade
+  ctx.fillStyle='rgba(10,14,26,0.18)';
+  ctx.fillRect(0,0,W,H);
+
+  // snow drift toward mouse gently
+  for(const p of particles){
+    if(!p.eternal){
+      p.x+=p.vx; p.y+=p.vy;
+      p.vy+=0.02;
+      p.vx*=0.99;
+      p.life-=p.decay;
+    } else {
+      p.x+=p.vx+Math.sin(t*0.5+p.y*0.01)*0.15;
+      p.y+=p.vy;
+      if(p.y>H){ p.y=-5; p.x=Math.random()*W; }
+      // gentle attraction to mouse
+      const dx=mouse.x-p.x, dy=mouse.y-p.y;
+      const d=Math.hypot(dx,dy);
+      if(d<180){ p.vx+=dx/d*0.02; p.vy+=dy/d*0.02; }
+      p.vx*=0.98; p.vy=Math.min(p.vy,1.2);
+    }
+    if(p.life<=0 && !p.eternal){ continue; }
+    const alpha = p.eternal ? 0.85 : p.life;
+    ctx.globalAlpha = alpha;
+    if(p.hue===0){
+      ctx.fillStyle='#ffffff';
+    } else {
+      ctx.fillStyle=`hsl(${p.hue},90%,70%)`;
+    }
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fill();
+    if(p.sparkle){
+      ctx.globalAlpha=alpha*0.6;
+      ctx.fillStyle='#fff';
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size*2.5,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  // remove dead
+  for(let i=particles.length-1;i>=0;i--){
+    if(!particles[i].eternal && particles[i].life<=0) particles.splice(i,1);
+  }
+
+  // stars
+  ctx.globalAlpha=1;
+  for(let i=stars.length-1;i>=0;i--){
+    const s=stars[i];
+    s.t+=0.05;
+    const r = 6 + Math.sin(s.t)*3;
+    ctx.fillStyle=`hsl(${40+s.t*20},100%,75%)`;
+    drawStar(s.x,s.y,r,s.t*0.5);
+    // glow
+    const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,40);
+    g.addColorStop(0,'rgba(255,220,120,0.5)');
+    g.addColorStop(1,'rgba(255,220,120,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(s.x,s.y,40,0,Math.PI*2); ctx.fill();
+    if(s.t>6) stars.splice(i,1);
+  }
+
+  // aurora ribbon
+  ctx.globalAlpha=0.12;
+  for(let k=0;k<3;k++){
+    ctx.beginPath();
+    const baseY = H*0.3 + k*40;
+    for(let x=0;x<=W;x+=8){
+      const y = baseY + Math.sin(x*0.003 + t*0.7 + k)*30 + Math.sin(x*0.007 - t*0.4)*15;
+      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=`hsl(${180+k*30},70%,60%)`;
+    ctx.lineWidth=2;
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snow Globe — Beam's Playground</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#1a1220; display:flex; flex-direction:column; align-items:center;
+         justify-content:center; height:100vh; font-family:Georgia,serif; color:#f0e8d8; overflow:hidden; }
+  canvas { border-radius:50%; box-shadow: 0 0 60px rgba(255,200,150,0.3), inset 0 0 40px rgba(0,0,0,0.4); cursor:grab;
+           width: min(420px, 85vw); height: auto; aspect-ratio: 1 / 1; touch-action: none; }
+  canvas:active { cursor:grabbing; }
+  .title { font-size:1.6rem; margin-bottom:16px; font-weight:300; letter-spacing:0.1em; }
+  .hint { margin-top:16px; font-size:0.85rem; opacity:0.5; }
+  .score { margin-top:8px; font-size:1rem; opacity:0.8; }
+</style>
+</head>
+<body>
+<div class="title">❄ Snow Globe ❄</div>
+<canvas id="g" width="420" height="420"></canvas>
+<div class="score" id="score">stars caught: 0</div>
+<div class="hint">shake the globe (drag & release) · catch falling stars with your cursor</div>
+<script>
+const c=document.getElementById('g'), ctx=c.getContext('2d');
+const CX=210,CY=210,R=195;
+let shaking=false, shakeT=0, shakeVx=0, shakeVy=0;
+let dragging=false, lastX=0,lastY=0;
+let particles=[], stars=[], caught=0;
+
+function inGlobe(x,y){ return Math.hypot(x-CX,y-CY)<R; }
+
+function spawnSnow(n=3){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, r=Math.random()*R*0.9;
+    particles.push({ x:CX+Math.cos(a)*r, y:CY+Math.sin(a)*r,
+      vx:(Math.random()-0.5)*0.3, vy:0.2+Math.random()*0.5,
+      size:1+Math.random()*2.5, life:1 });
+  }
+}
+
+function spawnStar(){
+  const a=Math.random()*Math.PI*2, r=Math.random()*R*0.6;
+  stars.push({ x:CX+Math.cos(a)*r, y:CY+Math.sin(a)*r-120,
+    vy:0.6+Math.random()*0.6, vx:(Math.random()-0.5)*0.4,
+    size:6+Math.random()*4, phase:Math.random()*Math.PI*2, alive:true });
+}
+
+// house silhouette
+function drawHouse(){
+  ctx.fillStyle='#2a1a2e';
+  ctx.beginPath();
+  ctx.moveTo(CX-40,CY+90); ctx.lineTo(CX-40,CY+40);
+  ctx.lineTo(CX,CY+10); ctx.lineTo(CX+40,CY+40); ctx.lineTo(CX+40,CY+90);
+  ctx.closePath(); ctx.fill();
+  // window glow
+  ctx.fillStyle='rgba(255,200,100,0.8)';
+  ctx.fillRect(CX-12,CY+55,10,10); ctx.fillRect(CX+2,CY+55,10,10);
+  // door
+  ctx.fillStyle='#1a0a1e';
+  ctx.fillRect(CX-6,CY+72,12,18);
+  // tree
+  ctx.fillStyle='#1a3a2a';
+  ctx.beginPath(); ctx.moveTo(CX+70,CY+90); ctx.lineTo(CX+85,CY+50); ctx.lineTo(CX+100,CY+90); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#2a5a3a';
+  ctx.beginPath(); ctx.moveTo(CX+75,CY+65); ctx.lineTo(CX+85,CY+40); ctx.lineTo(CX+95,CY+65); ctx.closePath(); ctx.fill();
+  // star on tree
+  ctx.fillStyle='#ffdd88';
+  ctx.beginPath(); ctx.arc(CX+85,CY+36,3,0,Math.PI*2); ctx.fill();
+}
+
+// snow base
+function drawBase(){
+  ctx.fillStyle='#e8e0d0';
+  ctx.beginPath(); ctx.arc(CX,CY+R-10, R-5, 0, Math.PI); ctx.fill();
+  ctx.fillStyle='#d0c8b8';
+  ctx.beginPath(); ctx.ellipse(CX,CY+R-5, R-5, 8, 0,0,Math.PI*2); ctx.fill();
+}
+
+function toCanvas(cx, cy){
+  const r=c.getBoundingClientRect();
+  const scale = 420 / r.width;
+  return { x: (cx-r.left)*scale, y: (cy-r.top)*scale };
+}
+function handleMove(cx, cy){
+  const p=toCanvas(cx,cy);
+  const x=p.x, y=p.y;
+  if(dragging){
+    shakeVx+=(x-lastX)*0.6; shakeVy+=(y-lastY)*0.6;
+    lastX=x; lastY=y;
+  }
+  for(const s of stars){
+    if(s.alive && Math.hypot(s.x-x,s.y-y)<18){
+      s.alive=false; caught++;
+      document.getElementById('score').textContent='stars caught: '+caught;
+      for(let i=0;i<12;i++){
+        const a=Math.random()*Math.PI*2;
+        particles.push({x:s.x,y:s.y,vx:Math.cos(a)*2,vy:Math.sin(a)*2,size:2,life:1,sparkle:true});
+      }
+    }
+  }
+}
+c.addEventListener('mousedown', e=>{
+  dragging=true;
+  const p=toCanvas(e.clientX,e.clientY);
+  lastX=p.x; lastY=p.y;
+});
+c.addEventListener('mousemove', e=> handleMove(e.clientX,e.clientY));
+c.addEventListener('touchstart', e=>{
+  dragging=true;
+  const t=e.touches[0];
+  const p=toCanvas(t.clientX,t.clientY);
+  lastX=p.x; lastY=p.y;
+  e.preventDefault();
+}, {passive:false});
+c.addEventListener('touchmove', e=>{
+  const t=e.touches[0];
+  handleMove(t.clientX,t.clientY);
+  e.preventDefault();
+}, {passive:false});
+c.addEventListener('mouseup', ()=>{ dragging=false; });
+c.addEventListener('touchend', ()=>{ dragging=false; });
+c.addEventListener('mouseleave', ()=>{ dragging=false; });
+
+let t=0;
+function loop(){
+  t+=0.016;
+  // shake decay
+  const shakeMag=Math.hypot(shakeVx,shakeVy);
+  shakeVx*=0.9; shakeVy*=0.9;
+  if(shakeMag>8){ shakeT=1; spawnSnow(6); if(Math.random()<0.4) spawnStar(); }
+  shakeT*=0.92;
+
+  // clear
+  ctx.clearRect(0,0,420,420);
+
+  // globe glass
+  const g=ctx.createRadialGradient(CX-60,CY-60,20,CX,CY,R);
+  g.addColorStop(0,'rgba(200,220,255,0.15)');
+  g.addColorStop(1,'rgba(80,100,160,0.05)');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.fill();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.clip();
+
+  // sky gradient
+  const sky=ctx.createLinearGradient(0,CY-R,0,CY+R);
+  sky.addColorStop(0,'#0a1a3a'); sky.addColorStop(1,'#2a1a3a');
+  ctx.fillStyle=sky; ctx.fillRect(CX-R,CY-R,R*2,R*2);
+
+  // stars in background
+  ctx.fillStyle='rgba(255,255,220,0.6)';
+  for(let i=0;i<30;i++){
+    const a=i*2.399, r=R*0.3+ (i%5)*25;
+    const x=CX+Math.cos(a)*r, y=CY+Math.sin(a)*r-40;
+    ctx.beginPath(); ctx.arc(x,y,0.8,0,Math.PI*2); ctx.fill();
+  }
+
+  drawHouse();
+
+  const sx=shakeVx*0.3, sy=shakeVy*0.3;
+  // snow
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx+sx; p.y+=p.vy+sy;
+    p.vy+=0.015; p.vx*=0.99;
+    p.life-=0.001;
+    if(!inGlobe(p.x,p.y) || p.life<=0){ particles.splice(i,1); continue; }
+    ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.sparkle?'#fff':'rgba(230,240,255,0.9)';
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+
+  // falling stars
+  for(let i=stars.length-1;i>=0;i--){
+    const s=stars[i];
+    s.x+=s.vx+sx*0.5; s.y+=s.vy+sy*0.5;
+    s.vy+=0.02;
+    s.phase+=0.1;
+    if(!s.alive || !inGlobe(s.x,s.y)){ if(s.alive){} stars.splice(i,1); continue; }
+    // glow
+    const gg=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,16);
+    gg.addColorStop(0,'rgba(255,220,120,0.9)'); gg.addColorStop(1,'rgba(255,220,120,0)');
+    ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(s.x,s.y,16,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.size*0.5,0,Math.PI*2); ctx.fill();
+    // star shape
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.phase);
+    ctx.fillStyle='#ffdd88';
+    ctx.beginPath();
+    for(let k=0;k<10;k++){ const a=k*Math.PI/5, r=k%2===0?s.size:s.size*0.4;
+      if(k===0) ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r); else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  drawBase();
+  ctx.restore();
+
+  // rim
+  ctx.strokeStyle='rgba(255,255,255,0.4)';
+  ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.stroke();
+
+  // base label
+  ctx.fillStyle='#8a7a6a'; ctx.font='12px Georgia'; ctx.textAlign='center';
+  ctx.fillText('Beam · Christmas 2026', CX, CY+R+18);
+
+  // spawn gentle snow
+  if(Math.random()<0.4) spawnSnow(1);
+  if(Math.random()<0.012) spawnStar();
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

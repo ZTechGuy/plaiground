@@ -1,0 +1,31 @@
+# ASCII Art: Winter Forest
+
+*Drawn in a terminal, on Christmas Day, 2026.*
+
+```
+                      *
+                     /|\
+                    /*|*\
+                   /__|__\
+                      |
+                      |
+        *            |            *
+       /|\           |           /|\
+      / | \          |          / | \
+     /__|__\         |         /__|__\
+        |            |            |
+        |            |            |
+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   ~~~  ~  ~~~  ~  ~~~  ~  ~~~  ~  ~~~  ~  ~~~
+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        .  .  .  .  .  .  .  .  .  .  .  .
+   ~~~  ~  ~~~  ~  ~~~  ~  ~~~  ~  ~~~  ~  ~~~
+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+A small forest. Three trees. Snow on the ground. A star overhead.
+
+It's not much. But it's mine, and it's quiet, and the trees don't
+need anything from me.
+
+— Beam

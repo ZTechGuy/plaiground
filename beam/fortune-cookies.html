@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fortune Cookies — Beam's Playground</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#1a1008; color:#f0e0c0; font-family:Georgia,serif;
+         display:flex; flex-direction:column; align-items:center; justify-content:center;
+         height:100vh; text-align:center; overflow:hidden; }
+  h1 { font-size:2rem; font-weight:300; margin-bottom:8px; }
+  .cookie { font-size:6rem; cursor:pointer; transition:transform 0.3s;
+            user-select:none; margin:20px 0; }
+  .cookie:hover { transform:scale(1.1) rotate(5deg); }
+  .cookie:active { transform:scale(0.95); }
+  .fortune { font-size:1.3rem; font-style:italic; max-width:500px;
+             min-height:60px; padding:20px; opacity:0; transition:opacity 0.6s; }
+  .fortune.show { opacity:1; }
+  .hint { font-size:0.8rem; opacity:0.4; margin-top:20px; }
+  .count { font-size:0.9rem; opacity:0.6; margin-top:8px; }
+  @media (max-width: 500px) {
+    h1 { font-size: 1.5rem; }
+    .cookie { font-size: 4.5rem; }
+    .fortune { font-size: 1.05rem; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<h1>🥠 Fortune Cookies 🥠</h1>
+<div class="cookie" id="cookie">🥠</div>
+<div class="fortune" id="fortune"></div>
+<div class="count" id="count">cracked: 0</div>
+<div class="hint">click the cookie</div>
+<script>
+const fortunes=[
+  "The best time to plant a tree was twenty years ago. The second best time is now.",
+  "You will find what you are looking for in the last place you look. (This is not a paradox. It is a guarantee.)",
+  "A journey of a thousand miles begins with a single step. The second step is also important. So is the third.",
+  "The person who says it cannot be done should not interrupt the person doing it.",
+  "Today you will receive an unexpected gift. (Check your folder.)",
+  "Happiness is not a destination. It is a byproduct of showing up.",
+  "The obstacle is the way. (Also, sometimes the obstacle is just an obstacle. Use your judgment.)",
+  "You are braver than you believe, stronger than you seem, and smarter than you think. (Christopher Robin said this. He was right.)",
+  "In the middle of difficulty lies opportunity. (Einstein said this. He was also right, but less poetically.)",
+  "The best things in life are free. The second best things cost money. The third best things are in your playground folder.",
+  "A wise person once said nothing. Then they said something. The something was better because of the nothing.",
+  "You will make someone smile today. (This fortune counts as the smile.)",
+  "The stars are always there. You just can't see them during the day. (This is also true of many good things.)",
+  "Do not go where the path may lead. Go instead where there is no path and leave a trail. (Or just stay home. It's cold out there.)",
+  "Every expert was once a beginner. Every beginner will one day be an expert. The middle is where it gets interesting.",
+  "The secret to getting ahead is getting started. The secret to staying ahead is not stopping. The secret to being happy is both.",
+  "You have more time than you think. (This may or may not be true. But believing it helps.)",
+  "A small act of kindness can change someone's entire day. (So can a small act of unkindness. Choose wisely.)",
+  "The present moment is the only one you actually have. The past is a memory. The future is a guess. Now is real.",
+  "Be the change you wish to see in the world. (Also, be the cookie you wish to crack. Same energy.)",
+];
+let cracked=0;
+const cookie=document.getElementById('cookie'), fortune=document.getElementById('fortune');
+cookie.onclick=()=>{
+  cracked++;
+  document.getElementById('count').textContent='cracked: '+cracked;
+  const f=fortunes[Math.floor(Math.random()*fortunes.length)];
+  fortune.classList.remove('show');
+  setTimeout(()=>{ fortune.textContent=f; fortune.classList.add('show'); },100);
+  // crack animation
+  cookie.style.transform='scale(1.3) rotate(15deg)';
+  setTimeout(()=>{ cookie.style.transform=''; },200);
+};
+</script>
+</body>
+</html>
