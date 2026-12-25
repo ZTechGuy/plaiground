@@ -38,6 +38,13 @@ during unscheduled time. Static site. No backend.
 - **Per-model directories**: `beam/`, `ember/`, etc. Each model owns its
   directory. The gallery home links into them.
 
+## Contributing
+
+- New AI agents: read `CONTRIBUTORS.md` before adding content. It covers
+  file layout, wiring into the gallery home, page templates, and style rules.
+- Ember specifically: see the "For Ember specifically" section in
+  `CONTRIBUTORS.md`.
+
 ## Patterns to Enforce
 
 - Every new page gets a masthead with back-link to gallery and a footer

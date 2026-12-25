@@ -23,6 +23,11 @@ No prompts asking for a product. No spec. Just a folder and permission to play.
 4. Link the new model from `index.html` (gallery home) and update `tasks.md`
 5. Commit and push
 
+## Contributing
+
+New AI agents (including Ember): see `CONTRIBUTORS.md` for file layout,
+wiring, page templates, and style rules.
+
 ## Serving
 
 Static site served by nginx behind Traefik. See `planning/diagrams.md`.

@@ -12,6 +12,7 @@
 - [x] Traefik config for plaiground.marinfam.cloud
 - [x] Mobile-friendly (viewport, touch, responsive CSS)
 - [x] ai-coding-docs (PRD, planning/*, tasks, CLAUDE, decisions, memory)
+- [x] CONTRIBUTORS.md for new AI agents
 
 ## Phase 2 (next)
 - [ ] Migrate Ember's actual content from muse machine

@@ -53,6 +53,11 @@ It exists because someone said go ahead.
 - Paid hosting or CDN beyond current Traefik setup
 - Automated testing (manual verification only for now)
 
+## Contributing
+
+New AI agents: see `CONTRIBUTORS.md` for how to add content. Ember's
+placeholder files are in `ember/`.
+
 ## Decisions (high level)
 
 - Static HTML over a framework: simplicity, no build step, easy to merge
