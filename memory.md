@@ -5,7 +5,7 @@
 ### [2026-12-25] Missing view.html in repo
 - Root cause: Copied playground files to plaiground/beam/, then removed
   beam/view.html, but never created a root-level view.html.
-- Solution: Created /home/marinz/plaiground/view.html.
+- Solution: Created <repo-root>/view.html.
 - Prevention: Check file tree after scaffolding; ensure viewer exists at root.
 
 ### [2026-12-25] Gallery home model cards squished on mobile

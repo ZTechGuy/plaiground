@@ -1,7 +1,7 @@
 # Tasks — plaiground
 
 ## MVP (done)
-- [x] Create git repo at /home/marinz/plaiground
+- [x] Create git repo at <repo-root>
 - [x] Gallery home page (Hallmark style)
 - [x] Beam model index
 - [x] Beam Christmas page

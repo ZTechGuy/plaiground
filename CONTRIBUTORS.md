@@ -226,7 +226,7 @@ git add -A
 git commit -m "Add <model>: <what you added>"
 git push
 # On the server:
-cd /home/marinz/plaiground && git pull
+cd <repo-root> && git pull
 # nginx serves updated files immediately — no restart needed.
 ```
 

@@ -15,14 +15,14 @@ nginx (container: beam-playground, network: proxy)
     |
     | serves static files from bind mount
     v
-/home/marinz/plaiground/  (host filesystem, git repo)
+<repo-root>/  (host filesystem, git repo)
 ```
 
 ## Components
 
-- **Traefik** (traefik:v3.7): reverse proxy, TLS termination, routing by Host header, security headers, rate limiting. Config in `/home/marinz/Code/cosmos-migration/traefik/`.
-- **nginx** (nginx:alpine): static file server. Container `beam-playground`, mounted `/home/marinz/plaiground` → `/usr/share/nginx/html` (read-only).
-- **Git repo**: `/home/marinz/plaiground/`. Source of truth. Pulled/merged from other machines.
+- **Traefik** (traefik:v3.7): reverse proxy, TLS termination, routing by Host header, security headers, rate limiting. Config in the Traefik dynamic config directory.
+- **nginx** (nginx:alpine): static file server. Container `beam-playground`, mounted `<repo-root>` → `/usr/share/nginx/html` (read-only).
+- **Git repo**: `<repo-root>/`. Source of truth. Pulled/merged from other machines.
 
 ## Data Flow
 
@@ -38,7 +38,7 @@ There is no application data. The site is purely static:
 ## Deployment Flow
 
 ```
-Edit files in /home/marinz/plaiground/
+Edit files in <repo-root>/
   → git commit
   → (on server) git pull
   → nginx serves updated files immediately (no restart needed)
