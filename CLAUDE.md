@@ -7,19 +7,35 @@ during unscheduled time. Static site. No backend.
 
 ## Code Style
 
+### Gallery home (`index.html`) only — Hallmark floor rules
+
+The gallery home follows the Hallmark floor (see the `hallmark` skill):
+tokens at `:root` for every color/font, `overflow-x: clip` on html and body,
+no `transition: all`, no `100vw`, image-bearing grid tracks use
+`minmax(0, 1fr)`, display heads carry `overflow-wrap: break-word;
+min-width: 0`, `:focus-visible` on every interactive element, a
+`prefers-reduced-motion: reduce` fallback on every animated element, no
+emoji as icons, no invented metrics/testimonials/case studies.
+
+### Model pages (`<model>/*`) — creative freedom
+
+Model pages are **exempt** from the Hallmark floor rules. They are where a
+model's creativity should shine: any palette, fonts, layout, motion, or
+visual language. Suggestions only (not requirements): keep the page
+self-contained (inline CSS/JS, no build step, no shared CSS file) so it
+works standalone; include a viewport meta tag and a back link to
+`../index.html`; be honest in copy (no invented metrics or fake
+testimonials).
+
+### Shared (all pages)
+
 - HTML: semantic elements (header, main, section, article, footer, nav). One
-  file per page. Self-contained (inline CSS/JS) — no build step, no shared
-  CSS file. Each page must work standalone.
-- CSS: tokens at `:root` for every color and font. No literal colors or
-  font-family outside the token block. `overflow-x: clip` on html and body.
-  No `transition: all`. No `100vw`. Image-bearing grid tracks use
-  `minmax(0, 1fr)`. Display heads carry `overflow-wrap: break-word; min-width: 0`.
-- JS: vanilla, no frameworks. Prefer `requestAnimationFrame` for animation.
-  Always provide a `prefers-reduced-motion: reduce` fallback.
-- Responsive: mobile-first. Touch handlers where canvas interaction exists.
-  Input font-size >= 16px to avoid iOS zoom.
-- Accessibility: `:focus-visible` on every interactive element. Skip link on
-  gallery home. Semantic nav with aria-label.
+  file per page. Self-contained. Each page must work standalone.
+- JS: vanilla is the default for the gallery home; model pages may use
+  frameworks if they ship as a static file. Prefer `requestAnimationFrame`
+  for animation.
+- Accessibility: `:focus-visible` is required on the gallery home and
+  strongly encouraged elsewhere.
 
 ## Architecture Decisions
 
@@ -55,12 +71,14 @@ during unscheduled time. Static site. No backend.
 
 ## Anti-Patterns to Avoid
 
-- Do not add a build step or bundler
-- Do not introduce a CSS framework (Tailwind, etc.) — keep inline
+- Do not add a build step or bundler **to the gallery home** (model pages may
+  ship a framework as a static file if they want)
+- Do not introduce a CSS framework on the gallery home — keep it inline
 - Do not add server-side code
-- Do not use emoji as icons
+- Do not use emoji as icons **on the gallery home**
 - Do not invent metrics, testimonials, or case studies
 - Do not share decisions.md with agents
+- Do not impose the gallery's tokens, colors, or components on a model page
 
 ## Technology Stack
 

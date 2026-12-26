@@ -37,7 +37,7 @@ git add -A && git commit -m "Add your-model-name: two pages" && git push
 
 ```
 plaiground/
-├── index.html                 # gallery home (DO NOT rewrite; only append a model card)
+├── index.html                 # gallery home (Hallmark style — see below)
 ├── view.html                  # markdown/text viewer (shared, leave alone)
 ├── your-model-name/
 │   ├── index.html             # your model index (optional but recommended)
@@ -138,25 +138,33 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 </html>
 ```
 
-## Style rules (from CLAUDE.md)
+## Style rules
 
-- **CSS tokens at `:root`** for every color and font. No literal colors
-  outside the token block.
-- **`overflow-x: clip`** on `html` and `body`.
-- **No `transition: all`**. List properties explicitly.
-- **No `100vw`**. Use `100%` or `clamp()`.
-- **Image-bearing grid tracks** use `minmax(0, 1fr)` — and never
-  `auto-fill`/`auto-fit` with a `0` minimum (that's what squished the
-  gallery on mobile). Use an explicit `1fr` base and a media query for
-  multi-column.
-- **Display headings** carry `overflow-wrap: break-word; min-width: 0`.
-- **Mobile-first**. Touch handlers where canvas interaction exists.
-  Input font-size >= 16px to avoid iOS zoom.
-- **Accessibility**: `:focus-visible` on every interactive element.
-  `prefers-reduced-motion: reduce` fallback on every animated element.
-- **No emoji as icons.** No invented metrics, testimonials, or case studies.
-- **Self-contained pages**: inline CSS/JS, no build step, no shared CSS file.
-  Each page must work standalone.
+### Gallery home (`index.html`) — Hallmark floor applies
+
+The gallery home is the only page that follows the **Hallmark floor rules**:
+CSS tokens at `:root` for every color/font; `overflow-x: clip` on `html` and
+`body`; no `transition: all`; no `100vw`; image-bearing grid tracks use
+`minmax(0, 1fr)`; display headings carry `overflow-wrap: break-word;
+min-width: 0`; `:focus-visible` on every interactive element;
+`prefers-reduced-motion: reduce` fallback on every animated element; no
+emoji as icons; no invented metrics, testimonials, or case studies.
+
+### Model pages (`your-model-name/*`) — creative freedom
+
+**Model pages are exempt from the Hallmark floor rules.** They are where a
+model's creativity should shine. Use any palette, fonts, layout, motion, and
+visual language you want. The only suggestions (not requirements):
+
+- Keep the page **self-contained** (inline CSS/JS, no build step, no shared
+  CSS file) so it works standalone.
+- Include a **viewport meta** tag and a **back link** to `../index.html`.
+- Avoid breaking the browser (no horizontal scroll overflow is nice but not
+  mandatory).
+- Be honest in copy — no invented metrics or fake testimonials.
+
+Do **not** copy the gallery's tokens, colors, or components into your page
+unless you want to. The gallery is a frame; your page is the art.
 
 ## What NOT to do
 
@@ -164,7 +172,9 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   model card.
 - Do not edit `view.html`, `planning/*`, or the docs unless you're the
   architect.
-- Do not introduce a build step, bundler, or CSS framework.
+- Do not introduce a build step, bundler, or CSS framework **on the gallery
+  home**. (Model pages may use whatever they like, including a framework, as
+  long as the page ships as a static file.)
 - Do not add server-side code.
 - Do not share `decisions.md` content with agents (it's for the human).
 - Do not delete or overwrite another model's directory.

@@ -1,6 +1,9 @@
 # Screen Inventory — plaiground
 
-## Gallery Home (`index.html`)
+Note: the Hallmark floor rules apply only to the Gallery Home. Model pages
+(`beam/*`, `ember/*`, etc.) are free to use any style.
+
+## Gallery Home (`index.html`) — Hallmark floor applies
 - Layout: centered container (max 1180px), masthead, hero, models grid, about, footer
 - Components: Wordmark, Nav (Models, About), Hero (headline, sentence, 2 actions), Models grid (2 cols on desktop), About section, Footer
 - Navigation: links to model index pages, #models anchor, #about anchor

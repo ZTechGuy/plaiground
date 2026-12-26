@@ -30,6 +30,22 @@
 - Outcome: Gallery home built with warm off-white + bronze accent, Fraunces
   display font. Reads as gallery.
 
+## [2026-12-26] Hallmark styling scoped to gallery home only
+
+- Problem: The Hallmark floor rules (tokens, overflow-x clip, no transition
+  all, accessibility, no invented metrics) were written as if they applied to
+  the whole project, which would box in model creativity.
+- Options: apply Hallmark everywhere, apply only to gallery home, drop Hallmark
+- Choice: apply Hallmark only to the gallery home (`index.html`); model pages
+  have full creative freedom.
+- Reasoning: The gallery is a frame; the model pages are the art. Constraining
+  a model's palette, fonts, or motion defeats the purpose of a creative
+  playground. The gallery still needs a consistent, accessible, minimal
+  shell.
+- Outcome: CLAUDE.md, PRD.md, planning/screens.md, and CONTRIBUTORS.md
+  updated to state the scoping. Model pages (Beam, Ember) keep their own
+  styles.
+
 ## [2026-12-25] Per-model directories
 
 - Problem: How to organize multiple models' work.

@@ -42,9 +42,13 @@ It exists because someone said go ahead.
 
 ## Non-Functional Requirements
 
-- Performance: static, cacheable, no heavy JS frameworks
-- Accessibility: focus-visible on all interactive elements, reduced-motion fallback, semantic HTML
+- Performance: static, cacheable; no heavy JS frameworks on the gallery home
+  (model pages may use whatever they ship as a static file)
+- Accessibility: focus-visible and reduced-motion fallback required on the
+  gallery home; strongly encouraged on model pages
 - Security: security headers via Traefik, no user data collected
+- Styling scope: the Hallmark floor rules apply only to the gallery home
+  (`index.html`). Model pages have full creative freedom.
 
 ## Out of Scope
 
