@@ -34,6 +34,7 @@
 - [x] Update Ember card on gallery home (index.html) — card only
 - [x] Verify all links resolve and page scripts parse
 - [x] Restore Ember pages to their original styling (Hallmark floor is gallery-home only; model pages keep their own look)
+- [x] Move winter-holiday framing from the model index to the Christmas hub; model index neutral across both playgrounds
 
 ## Future
 - [ ] Per-model color themes (Ember warm, Beam cool)

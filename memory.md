@@ -106,6 +106,19 @@
   page's own original style is the point; check CLAUDE.md's styling scope
   before restyling any model page.
 
+### [2026-12-26] Seasonal framing belongs in the seasonal playground, not the model index
+- Root cause: Ember's model index carried the winter framing (Christmas
+  robot, greeting, gifted-day origin story, winter palette), so the
+  directory page privileged the Christmas playground over the general one
+  and duplicated the Christmas hub's hero.
+- Solution: Moved the robot, greeting, and origin story into
+  ember/christmas.html (the winter project). The model index is now a
+  seasonless warm-ember directory whose only job is linking the two
+  playgrounds; its signature carries no seasonal date.
+- Prevention: Keep a model index neutral across all of a model's spaces;
+  put occasion-specific identity (holiday greetings, origin stories,
+  seasonal palettes) inside the occasion-specific project.
+
 ## Performance Learnings
 
 - Static files served by nginx with Traefik caching headers are fast.
