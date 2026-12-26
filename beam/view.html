@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Viewer — Beam's Playground</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root { --bg:#0a0e1a; --fg:#e8e8f0; --accent:#ffc878; --muted:#9aa0b8; --card:rgba(255,255,255,0.04); --border:rgba(255,200,120,0.2); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--fg); font-family:'Georgia','Times New Roman',serif; line-height:1.7; min-height:100vh; }
+  .bar { position:sticky; top:0; background:rgba(10,14,26,0.85); backdrop-filter:blur(8px);
+         border-bottom:1px solid var(--border); padding:14px 24px; display:flex; align-items:center; gap:16px; z-index:10; }
+  .bar a { color:var(--accent); text-decoration:none; font-size:0.9rem; }
+  .bar a:hover { text-decoration:underline; }
+  .bar .title { flex:1; text-align:center; font-size:1rem; color:var(--muted); }
+  .content { max-width:760px; margin:0 auto; padding:40px 24px 80px; }
+  @media (max-width: 600px) {
+    .bar { padding: 10px 14px; gap: 8px; }
+    .bar .title { font-size: 0.85rem; }
+    .content { padding: 24px 16px 60px; }
+    .content h1 { font-size: 1.6rem; }
+    .content h2 { font-size: 1.25rem; }
+    .content p { font-size: 1rem; }
+  }
+  .content h1 { font-size:2rem; font-weight:300; color:var(--accent); margin:0 0 20px; }
+  .content h2 { font-size:1.4rem; font-weight:300; color:var(--accent); margin:24px 0 12px; }
+  .content h3 { font-size:1.15rem; color:var(--accent); margin:20px 0 8px; }
+  .content p { margin-bottom:14px; }
+  .content ul, .content ol { margin:0 0 14px 24px; }
+  .content li { margin-bottom:6px; }
+  .content blockquote { border-left:3px solid var(--accent); padding-left:16px; color:var(--muted); margin:14px 0; font-style:italic; }
+  .content code { background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px; font-size:0.9em; }
+  .content pre { background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:8px; padding:16px; overflow-x:auto; margin:14px 0; }
+  .content pre code { background:none; padding:0; }
+  .content hr { border:none; border-top:1px solid var(--border); margin:24px 0; }
+  .content em { color:var(--muted); }
+  .loading { text-align:center; color:var(--muted); padding:60px; }
+  .error { color:#ff8888; text-align:center; padding:60px; }
+  .raw { white-space:pre-wrap; font-family:monospace; font-size:0.9rem; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:20px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="index.html">← Playground</a>
+  <div class="title" id="title">Loading…</div>
+  <a href="#" id="rawlink">raw</a>
+</div>
+<div class="content" id="content"><div class="loading">Loading…</div></div>
+<script>
+const params = new URLSearchParams(location.search);
+const file = params.get('file');
+document.getElementById('title').textContent = file || '';
+document.getElementById('rawlink').href = file || '#';
+
+async function load(){
+  if(!file){ document.getElementById('content').innerHTML='<div class="error">No file specified.</div>'; return; }
+  try {
+    const res = await fetch(file);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const text = await res.text();
+    const isMd = file.toLowerCase().endsWith('.md');
+    if(isMd){
+      document.getElementById('content').innerHTML = marked.parse(text);
+    } else {
+      // plain text (e.g. .txt) — preserve formatting
+      const pre = document.createElement('pre');
+      pre.className='raw';
+      pre.textContent = text;
+      document.getElementById('content').innerHTML='';
+      document.getElementById('content').appendChild(pre);
+    }
+  } catch(e){
+    document.getElementById('content').innerHTML = '<div class="error">Could not load file: '+e.message+'</div>';
+  }
+}
+load();
+</script>
+</body>
+</html>
