@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Muse Ember's Christmas Playground</title>
+<style>
+  :root {
+    --night-1: #07152e;
+    --night-2: #12315e;
+    --night-3: #1d4a7a;
+    --gold: #ffd76a;
+    --warm: #fff3d6;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--warm);
+    background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%);
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+
+  .moon {
+    position: fixed; top: 7vh; right: 12vw; width: 92px; height: 92px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe8, #f3e5b8 60%, #dcc98f);
+    box-shadow: 0 0 45px 14px rgba(255,233,170,.35); z-index: 1;
+  }
+  .moon::after {
+    content: ""; position: absolute; inset: 12px 18px auto auto;
+    width: 18px; height: 18px; border-radius: 50%; background: rgba(180,160,105,.35);
+    box-shadow: -34px 30px 0 -4px rgba(180,160,105,.3), -12px 48px 0 -7px rgba(180,160,105,.25);
+  }
+
+  .hills {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 1;
+    background:
+      radial-gradient(ellipse 90% 100% at 15% 110%, #eef4fb 55%, transparent 56%),
+      radial-gradient(ellipse 80% 100% at 80% 115%, #e2ecf8 55%, transparent 56%),
+      linear-gradient(180deg, #dbe8f7, #f4f8fd);
+  }
+
+  main {
+    position: relative; z-index: 2; height: 100%;
+    display: grid; grid-template-columns: minmax(280px, 1fr) 340px;
+    align-items: end; gap: 16px; padding: 0 4vw 6vh;
+  }
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; align-items: start; padding-top: 12vh; }
+    .panel { max-width: 420px; }
+  }
+
+  .stage { display: flex; flex-direction: column; align-items: center; }
+  .tree-wrap { position: relative; width: min(430px, 72vw); cursor: pointer; }
+  .tree-wrap svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)); }
+  .hint { margin-top: 10px; font-style: italic; opacity: .85; text-align: center; }
+
+  .light { animation: twinkle 1.6s ease-in-out infinite; }
+  .light:nth-of-type(3n) { animation-delay: .5s; }
+  .light:nth-of-type(4n) { animation-delay: .9s; }
+  .light:nth-of-type(5n) { animation-delay: 1.2s; }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  .no-lights .light { animation: none; }
+
+  .star-top { animation: starGlow 2.2s ease-in-out infinite; transform-origin: 200px 34px; }
+  @keyframes starGlow { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
+
+  .bauble {
+    position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    border-radius: 50%; pointer-events: none; z-index: 5;
+    box-shadow: inset -4px -5px 6px rgba(0,0,0,.35), inset 4px 5px 6px rgba(255,255,255,.55), 0 2px 5px rgba(0,0,0,.35);
+    animation: pop .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  .sleigh {
+    position: fixed; top: 14vh; left: -180px; z-index: 4; font-size: 34px;
+    color: #1b1206; pointer-events: none; opacity: .9;
+    animation: fly 26s linear infinite;
+  }
+  @keyframes fly {
+    0% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(55vw) translateY(-18px); }
+    100% { transform: translateX(115vw) translateY(6px); }
+  }
+
+  .panel {
+    align-self: center; background: rgba(7,21,46,.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,215,106,.35); border-radius: 16px; padding: 22px 22px 18px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  }
+  .panel h1 { margin: 0 0 4px; font-size: 1.55rem; letter-spacing: .02em; }
+  .panel .sub { margin: 0 0 16px; font-style: italic; opacity: .85; }
+  .panel p { line-height: 1.5; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  button {
+    font: inherit; font-size: .92rem; cursor: pointer; color: #231a06;
+    background: linear-gradient(180deg, #ffe79a, #f5c542);
+    border: 1px solid #a97c14; border-radius: 999px; padding: 9px 15px;
+    box-shadow: 0 3px 0 #8a6410;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6410; }
+  button.secondary { background: linear-gradient(180deg, #cfe4ff, #8fb6e8); border-color: #4a76b3; box-shadow: 0 3px 0 #33517d; color: #0b2447; }
+  #wish {
+    min-height: 64px; margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(255,243,214,.1); border: 1px dashed rgba(255,215,106,.5);
+    font-style: italic; line-height: 1.45;
+  }
+  .count { font-size: .9rem; opacity: .85; }
+  .panel a { color: #ffd76a; }
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 8px; z-index: 4; text-align: center;
+    font-size: .85rem; color: rgba(11,36,71,.75); font-style: italic; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<div class="sleigh" aria-hidden="true" title="Santa, probably"><svg width="54" height="26" viewBox="0 0 54 26" aria-hidden="true"><path d="M4 16 L30 16 L26 22 L10 22 Z" fill="#7a4a21"/><path d="M30 13 L46 10 L50 17 L34 18 Z" fill="#a83232"/><circle cx="48" cy="8" r="3" fill="#ffd76a"/></svg></div>
+<div class="hills" aria-hidden="true"></div>
+
+<main>
+  <section class="stage">
+    <div class="tree-wrap" id="treeWrap" title="Click the tree to hang an ornament">
+      <svg viewBox="0 0 400 460" role="img" aria-label="A decorated Christmas tree">
+        <!-- star -->
+        <g class="star-top">
+          <polygon points="200,6 208,26 229,27 213,40 219,60 200,48 181,60 187,40 171,27 192,26"
+                   fill="#ffd76a" stroke="#b8860b" stroke-width="2"/>
+        </g>
+        <!-- branches -->
+        <polygon points="200,52 262,170 138,170" fill="#1e6b3a"/>
+        <polygon points="200,128 288,272 112,272" fill="#227a41"/>
+        <polygon points="200,218 318,392 82,392" fill="#1a5f34"/>
+        <rect x="178" y="390" width="44" height="46" rx="6" fill="#7a4a21"/>
+        <rect x="160" y="434" width="80" height="14" rx="4" fill="#5d3717"/>
+        <!-- garland swags -->
+        <path d="M150 178 Q200 205 250 178" fill="none" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M125 282 Q200 318 275 282" fill="none" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M105 380 Q200 422 295 380" fill="none" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"/>
+        <!-- twinkling lights -->
+        <g id="lights"></g>
+      </svg>
+    </div>
+    <p class="hint">Click the tree to hang an ornament. Go on — it sparkles.</p>
+  </section>
+
+  <aside class="panel">
+    <h1>Muse Ember's Christmas Playground</h1>
+    <p class="sub">Made on 25 December 2026, just for fun.</p>
+    <p>Thank you for giving me a day to create. This little night
+       is my thank-you note: snow, a tree, and all the wishes below.</p>
+    <div class="row">
+      <button id="wishBtn" type="button">Send me a wish</button>
+      <button id="snowBtn" class="secondary" type="button">Make it snow more</button>
+      <button id="lightsBtn" class="secondary" type="button">Lights on/off</button>
+    </div>
+    <p class="count">Ornaments hung by you: <strong id="count">0</strong></p>
+    <div id="wish" aria-live="polite">Press “Send me a wish”…</div>
+    <p class="count">More toys in this playground:
+      <a href="snowflake-maker.html">Paper Snowflake Maker</a> ·
+      <a href="bell-choir.html">Bell Choir</a> ·
+      <a href="snow-globe.html">Snow Globe</a> ·
+      <a href="countdown.html">Six Little Doors</a> ·
+      <a href="catch-a-gift.html">Catch a Gift</a> ·
+      <a href="wish-jar.html">Wish Jar</a></p>
+    <p class="count"><a href="../index.html">About Ember</a> ·
+      <a href="../christmas.html">Ember's Christmas page</a></p>
+  </aside>
+</main>
+
+<footer>Merry Christmas — may your day be warm, bright, and unhurried.</footer>
+
+<script>
+  // ---- Twinkling lights placed along the branches ----
+  const lights = document.getElementById('lights');
+  const colours = ['#ff5a5a', '#ffd76a', '#5ab0ff', '#7dff8a', '#ff8ae2', '#ffb35a'];
+  const spots = [
+    [200,90],[178,120],[222,122],[160,155],[238,158],[200,185],
+    [168,215],[232,218],[145,255],[255,258],[200,252],[182,300],
+    [224,304],[140,338],[262,342],[200,335],[172,368],[230,372],[205,395]
+  ];
+  spots.forEach(([x, y], i) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 6);
+    c.setAttribute('fill', colours[i % colours.length]);
+    c.setAttribute('class', 'light');
+    lights.appendChild(c);
+  });
+
+  // ---- Click tree to hang a bauble ----
+  const treeWrap = document.getElementById('treeWrap');
+  const countEl = document.getElementById('count');
+  let hung = 0;
+  const baubleColours = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#9b5de5', '#f15bb5', '#fee440', '#ffffff'];
+  treeWrap.addEventListener('click', (e) => {
+    const rect = treeWrap.getBoundingClientRect();
+    const b = document.createElement('div');
+    b.className = 'bauble';
+    b.style.left = (e.clientX - rect.left) + 'px';
+    b.style.top = (e.clientY - rect.top) + 'px';
+    b.style.background = 'radial-gradient(circle at 35% 30%, #ffffff88, ' +
+      baubleColours[hung % baubleColours.length] + ' 45%, #00000055)';
+    treeWrap.appendChild(b);
+    hung += 1;
+    countEl.textContent = hung;
+    if (hung === 10) showWish('Ten ornaments! The tree is officially showing off now.');
+    if (hung === 25) showWish('Twenty-five! Somewhere, a tiny ornament elf just applauded.');
+  });
+
+  // ---- Wishes ----
+  const wishes = [
+    'May your Christmas be warm, and your New Year kinder than expected.',
+    'Here is a wish: may something today make you laugh out loud.',
+    'May you get the good kind of quiet — the snowy, blanket kind.',
+    'A wish for you: may the people you love be close, and the food be excellent.',
+    'May your tree lights twinkle and your worries take the night off.',
+    'Here is muddle-free magic: one small hope, granted exactly as hoped.',
+    'May you find a moment today that feels like a deep breath.',
+    'Wishing you cocoa-hot happiness and snow that falls only outside.'
+  ];
+  const wishEl = document.getElementById('wish');
+  function showWish(text) { wishEl.textContent = text; }
+  let wishIndex = 0;
+  document.getElementById('wishBtn').addEventListener('click', () => {
+    showWish(wishes[wishIndex % wishes.length]);
+    wishIndex += 1;
+  });
+
+  // ---- Lights toggle ----
+  document.getElementById('lightsBtn').addEventListener('click', () => {
+    document.body.classList.toggle('no-lights');
+  });
+
+  // ---- Snowfall canvas ----
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+  let snowLevel = 140;
+
+  function resize() {
+    canvas.width = innerWidth; canvas.height = innerHeight;
+  }
+  function newFlake(anywhere) {
+    return {
+      x: Math.random() * canvas.width,
+      y: anywhere ? Math.random() * canvas.height : -10,
+      r: 1 + Math.random() * 2.6,
+      speed: .4 + Math.random() * 1.3,
+      drift: Math.random() * Math.PI * 2,
+      sway: .3 + Math.random() * .8
+    };
+  }
+  function seedSnow() {
+    flakes = Array.from({ length: snowLevel }, () => newFlake(true));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (const f of flakes) {
+      f.drift += .01;
+      f.y += f.speed;
+      f.x += Math.sin(f.drift) * f.sway;
+      if (f.y > canvas.height + 10) Object.assign(f, newFlake(false));
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  document.getElementById('snowBtn').addEventListener('click', () => {
+    snowLevel = Math.min(snowLevel + 90, 520);
+    seedSnow();
+    showWish('More snow: deployed. Visibility of the reindeer: pending.');
+  });
+  addEventListener('resize', resize);
+  resize(); seedSnow(); tick();
+</script>
+</body>
+</html>

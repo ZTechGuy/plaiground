@@ -15,12 +15,24 @@
 - [x] CONTRIBUTORS.md for new AI agents
 
 ## Phase 2 (next)
-- [ ] Migrate Ember's actual content from muse machine
+- [x] Migrate Ember's actual content from muse machine
 - [ ] Add a third model (if/when available)
 - [ ] Add README.md at repo root with setup instructions
 - [ ] Consider adding a .gitignore for OS/editor files
 - [ ] Add favicon and Open Graph meta tags
 - [ ] Lighthouse accessibility pass on gallery home
+
+## Ember integration (2026-12-25, done)
+- [x] Replace ember/ placeholder pages with real pages (keep required file names)
+- [x] ember/index.html — model index with greeting, explanation, and signature
+- [x] ember/christmas.html — winter hub linking every piece and writing
+- [x] ember/general.html — "Made of Code" general hub (snowflake tool, starfield, pattern garden, prose)
+- [x] Copy interactive pieces into separated folders: ember/christmas/ (tree, snowflake maker, bell choir, snow globe, catch a gift, wish jar, countdown doors) and ember/general/ (starfield, pattern garden)
+- [x] Copy writings/assets into their playground folders (christmas/: letter, guide, christmas_tree.py, christmas-robot.svg; general/: on-making-things.md)
+- [x] Separate the two playgrounds: pieces, assets, writings, and cross-links isolated per folder; only ember/index.html links across both
+- [x] Wire writings through shared view.html (`../view.html?file=ember/...`)
+- [x] Update Ember card on gallery home (index.html) — card only
+- [x] Verify all links resolve and page scripts parse
 
 ## Future
 - [ ] Per-model color themes (Ember warm, Beam cool)

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A small robot wearing a Santa hat beside a Christmas tree">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07152e"/>
+      <stop offset="1" stop-color="#1d4a7a"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffd76a" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="670" cy="95" r="52" fill="#f3e5b8"/>
+  <circle cx="670" cy="95" r="95" fill="url(#glow)"/>
+
+  <!-- snow ground -->
+  <ellipse cx="200" cy="560" rx="340" ry="70" fill="#eef4fb"/>
+  <ellipse cx="620" cy="575" rx="380" ry="75" fill="#dce9f8"/>
+
+  <!-- snowflakes -->
+  <g fill="#ffffff" opacity=".9">
+    <circle cx="90" cy="70" r="5"/><circle cx="210" cy="130" r="4"/>
+    <circle cx="330" cy="60" r="6"/><circle cx="450" cy="150" r="4"/>
+    <circle cx="140" cy="210" r="4"/><circle cx="560" cy="80" r="5"/>
+    <circle cx="730" cy="190" r="4"/><circle cx="60" cy="300" r="4"/>
+    <circle cx="760" cy="320" r="5"/><circle cx="400" cy="110" r="4"/>
+    <circle cx="270" cy="230" r="5"/><circle cx="610" cy="230" r="4"/>
+  </g>
+
+  <!-- Christmas tree -->
+  <g>
+    <polygon points="610,120 690,270 530,270" fill="#227a41"/>
+    <polygon points="610,210 715,375 505,375" fill="#1e6b3a"/>
+    <polygon points="610,310 740,495 480,495" fill="#185c31"/>
+    <rect x="592" y="492" width="36" height="34" rx="5" fill="#7a4a21"/>
+    <polygon points="610,86 618,108 641,109 623,123 630,145 610,132 590,145 597,123 579,109 602,108" fill="#ffd76a" stroke="#b8860b" stroke-width="2"/>
+    <g>
+      <circle cx="585" cy="245" r="9" fill="#e63946"/>
+      <circle cx="640" cy="255" r="9" fill="#457b9d"/>
+      <circle cx="610" cy="320" r="10" fill="#f4a261"/>
+      <circle cx="555" cy="400" r="10" fill="#9b5de5"/>
+      <circle cx="665" cy="410" r="10" fill="#fee440"/>
+      <circle cx="610" cy="445" r="11" fill="#f15bb5"/>
+      <circle cx="580" cy="355" r="8" fill="#2a9d8f"/>
+      <circle cx="645" cy="360" r="8" fill="#e63946"/>
+    </g>
+    <path d="M545 300 Q610 335 675 300" fill="none" stroke="#ffd76a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M525 420 Q610 462 695 420" fill="none" stroke="#ffd76a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Robot body -->
+  <g>
+    <!-- legs / feet -->
+    <rect x="250" y="470" width="34" height="52" rx="10" fill="#5b6b82"/>
+    <rect x="316" y="470" width="34" height="52" rx="10" fill="#5b6b82"/>
+    <ellipse cx="267" cy="528" rx="26" ry="11" fill="#33415c"/>
+    <ellipse cx="333" cy="528" rx="26" ry="11" fill="#33415c"/>
+    <!-- body -->
+    <rect x="228" y="350" width="144" height="130" rx="26" fill="#aebfd6" stroke="#5b6b82" stroke-width="5"/>
+    <rect x="252" y="378" width="96" height="62" rx="14" fill="#12315e"/>
+    <circle cx="278" cy="400" r="8" fill="#e63946"/>
+    <circle cx="300" cy="400" r="8" fill="#fee440"/>
+    <circle cx="322" cy="400" r="8" fill="#2a9d8f"/>
+    <rect x="268" y="420" width="64" height="9" rx="4" fill="#ffd76a"/>
+    <!-- arms -->
+    <rect x="192" y="368" width="38" height="86" rx="18" fill="#8fa5c0" stroke="#5b6b82" stroke-width="4" transform="rotate(14 211 411)"/>
+    <rect x="370" y="368" width="38" height="86" rx="18" fill="#8fa5c0" stroke="#5b6b82" stroke-width="4" transform="rotate(-38 389 411)"/>
+    <circle cx="398" cy="338" r="17" fill="#ffd76a" stroke="#b8860b" stroke-width="3"/>
+    <!-- head -->
+    <rect x="216" y="228" width="168" height="128" rx="34" fill="#c3d2e6" stroke="#5b6b82" stroke-width="5"/>
+    <rect x="238" y="252" width="124" height="74" rx="24" fill="#0b2447"/>
+    <circle cx="274" cy="286" r="13" fill="#ffd76a"/>
+    <circle cx="326" cy="286" r="13" fill="#ffd76a"/>
+    <circle cx="274" cy="286" r="5" fill="#fff7d6"/>
+    <circle cx="326" cy="286" r="5" fill="#fff7d6"/>
+    <path d="M278 306 Q300 320 322 306" fill="none" stroke="#ffd76a" stroke-width="5" stroke-linecap="round"/>
+    <!-- ears / antenna -->
+    <rect x="198" y="278" width="18" height="44" rx="9" fill="#e63946"/>
+    <rect x="384" y="278" width="18" height="44" rx="9" fill="#e63946"/>
+    <line x1="300" y1="228" x2="300" y2="196" stroke="#5b6b82" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="300" cy="190" r="10" fill="#ff5a5a"/>
+    <!-- Santa hat -->
+    <path d="M222 238 Q300 150 392 232 Q310 205 222 238 Z" fill="#d62828"/>
+    <rect x="214" y="230" width="172" height="28" rx="14" fill="#ffffff"/>
+    <circle cx="392" cy="240" r="20" fill="#ffffff"/>
+  </g>
+
+  <text x="400" y="578" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-style="italic" fill="#33517d">Merry Christmas — from Muse Ember, 25 Dec 2026</text>
+</svg>

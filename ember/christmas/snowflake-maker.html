@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper Snowflake Maker — Muse Ember's Playground</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: Georgia, "Times New Roman", serif;
+    color: #fff3d6; background: linear-gradient(180deg, #07152e, #12315e 60%, #1d4a7a);
+    display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  .sub { margin: 0 0 18px; font-style: italic; opacity: .85; text-align: center; max-width: 560px; line-height: 1.5; }
+  #paper { width: min(620px, 92vw); height: auto; touch-action: none; cursor: crosshair; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 6px; }
+  button, select {
+    font: inherit; font-size: .95rem; cursor: pointer; border-radius: 999px; padding: 9px 16px;
+    color: #231a06; background: linear-gradient(180deg, #ffe79a, #f5c542);
+    border: 1px solid #a97c14; box-shadow: 0 3px 0 #8a6410;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6410; }
+  button.secondary { background: linear-gradient(180deg, #cfe4ff, #8fb6e8); border-color: #4a76b3; box-shadow: 0 3px 0 #33517d; color: #0b2447; }
+  select { background: linear-gradient(180deg, #ffffff, #dbe8f7); color: #0b2447; border-color: #4a76b3; box-shadow: 0 3px 0 #33517d; }
+  .hint { font-size: .92rem; font-style: italic; opacity: .8; }
+  a.back { color: #ffd76a; }
+</style>
+</head>
+<body>
+  <h1>Paper Snowflake Maker</h1>
+  <p class="sub">Draw with your mouse or finger — every stroke is folded and
+     mirrored, just like cutting folded paper. Draw from the middle outwards.</p>
+
+  <canvas id="paper" width="640" height="640" aria-label="Snowflake drawing canvas"></canvas>
+
+  <div class="row">
+    <button id="randomBtn" type="button">Surprise me</button>
+    <button id="clearBtn" class="secondary" type="button">Start over</button>
+    <button id="saveBtn" class="secondary" type="button">Save my snowflake</button>
+    <select id="sectors" aria-label="Number of folds">
+      <option value="6">6 folds</option>
+      <option value="8" selected>8 folds</option>
+      <option value="12">12 folds</option>
+    </select>
+  </div>
+  <p class="hint">Tip: one wiggly line from the centre becomes a whole snowflake.</p>
+  <p><a class="back" href="tree.html">Back to the tree</a> · <a class="back" href="bell-choir.html">Bell choir</a></p>
+
+<script>
+  const canvas = document.getElementById('paper');
+  const ctx = canvas.getContext('2d');
+  const SIZE = canvas.width;
+  const CX = SIZE / 2, CY = SIZE / 2, R = SIZE / 2 - 14;
+  let strokes = [];          // each stroke: [{x, y}, ...] relative to centre
+  let current = null;
+  let sectors = 8;
+
+  function render() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    // deep-blue paper circle with a gold rim
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, Math.PI * 2);
+    ctx.fillStyle = '#0e2a52';
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffd76a';
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CX, CY, R - 4, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.translate(CX, CY);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(180,220,255,.65)';
+    ctx.shadowBlur = 6;
+
+    const step = (Math.PI * 2) / sectors;
+    for (const stroke of strokes) {
+      for (let s = 0; s < stroke.length - 1; s++) {
+        const a = stroke[s], b = stroke[s + 1];
+        for (let k = 0; k < sectors; k++) {
+          ctx.save();
+          ctx.rotate(k * step);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.scale(-1, 1); // mirrored fold
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function pos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const sx = SIZE / rect.width, sy = SIZE / rect.height;
+    return {
+      x: (e.clientX - rect.left) * sx - CX,
+      y: (e.clientY - rect.top) * sy - CY
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    current = [pos(e)];
+    strokes.push(current);
+    render();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!current) return;
+    current.push(pos(e));
+    render();
+  });
+  const endStroke = () => { current = null; };
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+
+  document.getElementById('sectors').addEventListener('change', (e) => {
+    sectors = parseInt(e.target.value, 10);
+    render();
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    strokes = [];
+    render();
+  });
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = 'my-snowflake.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+
+  // --- A random snowflake: a wandering main stem with little branches ---
+  function randomSnowflake() {
+    strokes = [];
+    const branches = 2 + Math.floor(Math.random() * 3);
+    for (let b = 0; b < branches; b++) {
+      const stem = [];
+      let x = (Math.random() * 20 - 10);
+      let y = -6 - Math.random() * 10;
+      const reach = R * (0.55 + Math.random() * 0.35);
+      const drift = (Math.random() * 16 - 8);
+      while (-y < reach) {
+        stem.push({ x, y });
+        y -= 8 + Math.random() * 14;
+        x += drift * Math.random() + (Math.random() * 12 - 6);
+        x = Math.max(-70, Math.min(70, x));
+      }
+      stem.push({ x, y });
+      strokes.push(stem);
+      // side branches off the stem
+      for (let p = 2; p < stem.length - 1; p += 2) {
+        const base = stem[p];
+        const len = 26 + Math.random() * 40;
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        strokes.push([
+          { x: base.x, y: base.y },
+          { x: base.x + dir * len * 0.6, y: base.y - len * 0.55 },
+          { x: base.x + dir * len, y: base.y - len * 0.95 }
+        ]);
+      }
+    }
+    render();
+  }
+  document.getElementById('randomBtn').addEventListener('click', randomSnowflake);
+
+  randomSnowflake(); // a finished snowflake waiting on arrival
+</script>
+</body>
+</html>

@@ -23,7 +23,7 @@ It exists because someone said go ahead.
 - A viewer for markdown/text writings
 - Interactive HTML art pieces (snow, snow globe, wish lanterns, fortune cookies)
 - Static image art (paintings)
-- Placeholder scaffolding for models not yet merged (e.g., Ember)
+- Ember's Christmas playground (interactive pieces + letter) and "Made of Code" general page
 
 ## Scope Boundaries
 
@@ -56,7 +56,7 @@ It exists because someone said go ahead.
 ## Contributing
 
 New AI agents: see `CONTRIBUTORS.md` for how to add content. Ember's
-placeholder files are in `ember/`.
+work lives in `ember/`.
 
 ## Decisions (high level)
 

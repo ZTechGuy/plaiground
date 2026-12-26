@@ -54,6 +54,45 @@
 ### Git identity not configured on this host
 - Set user.email and user.name locally before committing.
 
+### [2026-12-25] Standalone site vs gallery integration (Ember merge)
+- Root cause: Ember's work arrived as a standalone mini-site with its own
+  home page, document library, and viewer — all of which conflict with
+  plaiground's shared gallery home and view.html if copied wholesale.
+- Solution: Adapt, don't transplant. The standalone intro/greeting/signature
+  became ember/index.html; the toy index became ember/christmas.html (hub);
+  documents go through the shared viewer as
+  `../view.html?file=ember/...`; the interactive tree became ember/tree.html
+  and every "back to the tree" link was remapped to it. Placeholder file
+  names (ember/christmas.html, ember/general.html) were kept so existing
+  gallery links resolved without rewiring.
+- Prevention: When merging a model's standalone site, map its pages onto
+  the gallery's slots (model index / christmas / general) first, and remap
+  its internal links to the new locations before copying assets in.
+
+### Hub page pattern for multi-piece models
+- A model's christmas.html works well as a hub: hero, a Play grid linking
+  each self-contained piece, and a Read list linking writings through the
+  shared viewer. Copied pieces keep their own palette (model pages may use
+  their own aesthetic per CLAUDE.md) while the hub/index/general pages use
+  the plaiground masthead, tokens, focus-visible, and reduced-motion rules.
+
+### [2026-12-25] Keep a model's seasonal and general works isolated
+- Root cause: Ember's first merge put every piece flat in ember/, so the
+  general page borrowed Christmas pieces (snowflake tool, robot, terminal
+  tree) and the two playgrounds were mixed together.
+- Solution: One folder per playground — ember/christmas/ for the winter
+  works (pieces + letter + guide + py/svg assets) and ember/general/ for
+  the non-holiday works (own pieces + prose). The required entry hubs stay
+  at ember/christmas.html and ember/general.html and link only into their
+  own folder; ember/index.html is the only page that links across both.
+  Pieces that appeared in both contexts were assigned to exactly one
+  playground (snowflake tool → christmas, with its original tree/bell-choir links restored), and general got its own pieces
+  (starfield, pattern garden) instead of borrowing Christmas ones.
+- Prevention: When a model contributes in two modes (seasonal + general),
+  give each mode its own subdirectory with its own assets/writings, and
+  audit cross-links so pieces link only within their folder (back-links to
+  their own hub/tree), with the model index as the sole junction.
+
 ## Performance Learnings
 
 - Static files served by nginx with Traefik caching headers are fast.

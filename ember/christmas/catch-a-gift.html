@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Catch a Gift — Muse Ember's Playground</title>
+<style>
+  :root {
+    --night-1: #07152e;
+    --night-2: #12315e;
+    --night-3: #1d4a7a;
+    --gold: #ffd76a;
+    --warm: #fff3d6;
+    --panel-bg: rgba(7, 21, 46, .72);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--warm);
+    background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 26px 16px 36px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: .02em; text-align: center; }
+  .sub {
+    margin: 0 0 18px; font-style: italic; opacity: .88; text-align: center;
+    max-width: 620px; line-height: 1.55;
+  }
+  .wrap { width: min(800px, 94vw); }
+
+  /* ---- HUD ---- */
+  .hud {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px;
+  }
+  .hud .cell {
+    background: var(--panel-bg); border: 1px solid rgba(255, 215, 106, .35);
+    border-radius: 12px; padding: 8px 10px; text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  }
+  .hud .label {
+    display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+    opacity: .75; margin-bottom: 2px;
+  }
+  .hud .value { font-size: 1.25rem; font-weight: bold; color: var(--gold); line-height: 1.15; }
+  .hearts { letter-spacing: .12em; }
+  .hearts .heart { color: #ff6b81; text-shadow: 0 0 8px rgba(255, 107, 129, .55); }
+  .hearts .heart.lost { color: rgba(255, 243, 214, .22); text-shadow: none; }
+  .timebar {
+    height: 10px; border-radius: 999px; margin-bottom: 10px; overflow: hidden;
+    background: rgba(255, 243, 214, .14); border: 1px solid rgba(255, 215, 106, .35);
+  }
+  .timebar-fill {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #f5c542, #ffe79a);
+    transition: width .2s linear;
+  }
+
+  /* ---- Stage ---- */
+  .stage {
+    position: relative; width: 100%;
+    aspect-ratio: 8 / 5;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255, 215, 106, .45);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+    background: linear-gradient(180deg, #0a1f42, #1d4a7a 70%, #dbe8f7);
+  }
+  canvas#game {
+    display: block; width: 100%; height: 100%;
+    touch-action: none; cursor: grab;
+  }
+  canvas#game:active { cursor: grabbing; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 15, 34, .55); padding: 16px; text-align: center;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    background: var(--panel-bg); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 215, 106, .45); border-radius: 16px;
+    padding: 20px 26px 18px; max-width: 460px; box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+  }
+  .overlay-card h2 { margin: 0 0 6px; font-size: 1.5rem; color: var(--gold); }
+  .overlay-card p { margin: 6px 0; line-height: 1.5; }
+  .overlay-card .final { font-size: 1.15rem; }
+  .overlay-card .final strong { color: var(--gold); font-size: 1.5rem; }
+  .overlay-card .rating { font-style: italic; opacity: .92; }
+
+  /* ---- Controls & legend ---- */
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 8px; }
+  button {
+    font: inherit; font-size: .95rem; cursor: pointer; color: #231a06;
+    background: linear-gradient(180deg, #ffe79a, #f5c542);
+    border: 1px solid #a97c14; border-radius: 999px; padding: 10px 20px;
+    box-shadow: 0 3px 0 #8a6410;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6410; }
+  button.secondary {
+    background: linear-gradient(180deg, #cfe4ff, #8fb6e8); border-color: #4a76b3;
+    box-shadow: 0 3px 0 #33517d; color: #0b2447;
+  }
+  button:disabled { opacity: .5; cursor: default; filter: none; }
+  .hint { font-size: .92rem; font-style: italic; opacity: .82; text-align: center; margin: 4px 0; line-height: 1.5; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: center;
+    margin: 10px 0 2px; font-size: .95rem; text-align: center;
+  }
+  .legend .swatch { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+  .sw-gift {
+    width: 16px; height: 13px; border-radius: 2px; background: #c93a4b;
+    box-shadow: inset -5px 0 0 -2px #ffd76a, inset 5px 0 0 -2px #ffd76a, inset 0 -3px 0 -1px rgba(0,0,0,.25);
+  }
+  .sw-star { color: var(--gold); font-size: 1.15rem; line-height: 1; text-shadow: 0 0 6px rgba(255,215,106,.6); }
+  .sw-coal {
+    width: 15px; height: 13px; border-radius: 46% 54% 52% 48% / 58% 52% 48% 42%;
+    background: radial-gradient(circle at 35% 30%, #5a6472, #23272e 65%);
+  }
+  a.back { color: var(--gold); }
+  .foot { margin-top: 14px; text-align: center; }
+  @media (max-width: 520px) {
+    .hud .value { font-size: 1.05rem; }
+    h1 { font-size: 1.55rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>Catch a Gift</h1>
+  <p class="sub">Santa&rsquo;s sleigh is flying over — slide along the snow and catch the
+     falling parcels before they land. Mind the coal!</p>
+
+  <div class="wrap">
+    <div class="hud" aria-label="Game status">
+      <div class="cell"><span class="label">Score</span><span class="value" id="score">0</span></div>
+      <div class="cell"><span class="label">Time</span><span class="value" id="time">45s</span></div>
+      <div class="cell"><span class="label">Best</span><span class="value" id="best">0</span></div>
+      <div class="cell"><span class="label">Hearts</span><span class="value hearts" id="hearts"
+        aria-label="3 hearts remaining"><span class="heart">&#10084;</span><span class="heart">&#10084;</span><span class="heart">&#10084;</span></span></div>
+    </div>
+    <div class="timebar" aria-hidden="true"><div class="timebar-fill" id="timeFill"></div></div>
+
+    <div class="stage">
+      <canvas id="game" width="800" height="500"
+        aria-label="Catch a Gift game canvas. Move the sleigh with your mouse, a touch drag, or the left and right arrow keys."></canvas>
+      <div class="overlay" id="overlay">
+        <div class="overlay-card" role="status">
+          <h2 id="overlayTitle">Ready to catch?</h2>
+          <p id="overlayText">Gifts are worth <strong>+10</strong>, golden stars <strong>+30</strong>.
+             Coal costs <strong>&minus;15</strong> and a heart — three hearts gone ends the round.
+             Missed gifts cost nothing. You have 45 seconds.</p>
+          <p class="final" id="overlayFinal" hidden>Final score: <strong id="finalScore">0</strong></p>
+          <p class="rating" id="overlayRating" hidden></p>
+          <div class="row" style="margin-bottom:2px">
+            <button type="button" class="startBtn" id="overlayBtn">Start catching</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button type="button" class="startBtn" id="startBtn">Start / Restart</button>
+      <button type="button" class="secondary" id="pauseBtn" disabled>Pause</button>
+    </div>
+
+    <div class="legend" aria-label="Scoring guide">
+      <span><span class="swatch sw-gift" aria-hidden="true"></span>Gift&nbsp;<strong>+10</strong></span>
+      <span><span class="swatch sw-star" aria-hidden="true">&#9733;</span>Snow star&nbsp;<strong>+30</strong></span>
+      <span><span class="swatch sw-coal" aria-hidden="true"></span>Coal&nbsp;<strong>&minus;15</strong> and a heart</span>
+    </div>
+    <p class="hint">Move with your mouse, drag with a touch, or use the
+       <strong>&larr;</strong> and <strong>&rarr;</strong> arrow keys.</p>
+    <p class="foot"><a class="back" href="tree.html">Back to the tree</a></p>
+  </div>
+
+<script>
+  'use strict';
+  // ================= Setup =================
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;   // 800
+  const H = canvas.height;  // 500
+  const ROUND_SECONDS = 45;
+  const BEST_KEY = 'catchAGiftBest';
+
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const bestEl = document.getElementById('best');
+  const heartsEl = document.getElementById('hearts');
+  const timeFill = document.getElementById('timeFill');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const startBtns = document.querySelectorAll('.startBtn');
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayText = document.getElementById('overlayText');
+  const overlayFinal = document.getElementById('overlayFinal');
+  const finalScoreEl = document.getElementById('finalScore');
+  const overlayRating = document.getElementById('overlayRating');
+  const overlayBtn = document.getElementById('overlayBtn');
+
+  // ---- Best score (guarded: file:// and some browsers may throw) ----
+  let best = 0;
+  try {
+    const saved = parseInt(window.localStorage.getItem(BEST_KEY) || '0', 10);
+    if (!isNaN(saved) && saved > 0) best = saved;
+  } catch (e) { /* storage unavailable — best score just lives in memory */ }
+  bestEl.textContent = best;
+
+  function saveBest() {
+    if (score <= best) return;
+    best = score;
+    bestEl.textContent = best;
+    try { window.localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ }
+  }
+
+  // ================= State =================
+  const SLEIGH_W = 118;
+  const SLEIGH_TOP_OFFSET = 62; // distance from sleigh centre-y reference to basket rim
+  let state = 'idle'; // idle | playing | paused | over
+  let score = 0;
+  let hearts = 3;
+  let elapsed = 0;
+  let items = [];
+  let popups = [];
+  let flakes = [];
+  let bgStars = [];
+  let spawnTimer = 0;
+  let shake = 0;
+  let endReason = '';
+  let lastTs = 0;
+  let bgTime = 0;
+
+  const sleigh = { x: W / 2, y: H - 46 };
+  const keys = { left: false, right: false };
+
+  const GIFT_COLOURS = ['#c93a4b', '#2a9d8f', '#7b4fa6', '#2e7d4f', '#c96a2e', '#3a6bc9'];
+
+  function seedBackground() {
+    bgStars = [];
+    for (let i = 0; i < 90; i++) {
+      bgStars.push({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.62,
+        r: 0.8 + Math.random() * 1.7,
+        tw: Math.random() * Math.PI * 2
+      });
+    }
+    flakes = [];
+    for (let i = 0; i < 110; i++) {
+      flakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1 + Math.random() * 2.4,
+        speed: 22 + Math.random() * 46,
+        phase: Math.random() * Math.PI * 2,
+        sway: 8 + Math.random() * 18
+      });
+    }
+  }
+  seedBackground();
+
+  // ================= HUD =================
+  function renderHearts() {
+    const spans = heartsEl.querySelectorAll('.heart');
+    spans.forEach(function (s, i) { s.classList.toggle('lost', i >= hearts); });
+    heartsEl.setAttribute('aria-label', hearts + (hearts === 1 ? ' heart' : ' hearts') + ' remaining');
+  }
+  function renderHud() {
+    scoreEl.textContent = score;
+    const remaining = Math.max(0, Math.ceil(ROUND_SECONDS - elapsed));
+    timeEl.textContent = remaining + 's';
+    timeFill.style.width = (Math.max(0, (ROUND_SECONDS - elapsed) / ROUND_SECONDS) * 100) + '%';
+    renderHearts();
+  }
+
+  function setOverlay(mode) {
+    if (mode === 'hide') { overlay.classList.add('hidden'); return; }
+    overlay.classList.remove('hidden');
+    overlayFinal.hidden = mode !== 'over';
+    overlayRating.hidden = mode !== 'over';
+    if (mode === 'idle') {
+      overlayTitle.textContent = 'Ready to catch?';
+      overlayText.hidden = false;
+      overlayBtn.textContent = 'Start catching';
+    } else if (mode === 'paused') {
+      overlayTitle.textContent = 'Paused';
+      overlayText.hidden = false;
+      overlayText.textContent = 'The snow waits patiently. Press resume when you are ready.';
+      overlayBtn.textContent = 'Resume';
+    } else if (mode === 'over') {
+      overlayTitle.textContent = endReason === 'coal' ? 'Out of hearts!' : 'Time\u2019s up!';
+      overlayText.hidden = false;
+      overlayText.textContent = endReason === 'coal'
+        ? 'Three lumps of coal turned out to be one lump too many. The sleigh needs a little rest.'
+        : 'The reindeer are landing — that is the round finished.';
+      finalScoreEl.textContent = score;
+      overlayRating.textContent = ratingFor(score);
+      overlayBtn.textContent = 'Play again';
+    }
+  }
+
+  function ratingFor(s) {
+    if (s >= 500) return 'Santa\u2019s star catcher! The reindeer are taking notes.';
+    if (s >= 350) return 'Wonderful wrapping-work — nearly every parcel saved!';
+    if (s >= 200) return 'Jolly sleigh-work. The elves send their regards.';
+    if (s >= 100) return 'A warm start — the snow stars were clearly your favourites.';
+    if (s > 0)    return 'Every sleigh starts somewhere. Another round, sleigh-bells ready?';
+    return 'A gentle first flight — missed gifts cost nothing, so try again!';
+  }
+
+  // ================= Game flow =================
+  function resetGame() {
+    score = 0; hearts = 3; elapsed = 0;
+    items = []; popups = []; spawnTimer = 0.35; shake = 0; endReason = '';
+    sleigh.x = W / 2;
+    keys.left = keys.right = false;
+    renderHud();
+  }
+
+  function startGame() {
+    resetGame();
+    state = 'playing';
+    setOverlay('hide');
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = 'Pause';
+  }
+
+  function pauseGame() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    setOverlay('paused');
+    pauseBtn.textContent = 'Resume';
+  }
+
+  function resumeGame() {
+    if (state !== 'paused') return;
+    state = 'playing';
+    setOverlay('hide');
+    pauseBtn.textContent = 'Pause';
+  }
+
+  function endGame(reason) {
+    state = 'over';
+    endReason = reason;
+    keys.left = keys.right = false;
+    saveBest();
+    renderHud();
+    setOverlay('over');
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'Pause';
+  }
+
+  startBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (state === 'paused') resumeGame(); else startGame();
+    });
+  });
+  pauseBtn.addEventListener('click', function () {
+    if (state === 'playing') pauseGame();
+    else if (state === 'paused') resumeGame();
+  });
+
+  // Pause automatically when the tab is hidden (rAF stops anyway, but be explicit).
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state === 'playing') pauseGame();
+  });
+
+  // ================= Input =================
+  function pointerToGameX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0) return sleigh.x;
+    return (clientX - rect.left) * (W / rect.width);
+  }
+  function moveSleighTo(clientX) {
+    const x = pointerToGameX(clientX);
+    sleigh.x = Math.max(SLEIGH_W / 2, Math.min(W - SLEIGH_W / 2, x));
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    moveSleighTo(e.clientX);
+    if (canvas.setPointerCapture && e.pointerId !== undefined) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    }
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    // Mouse: follow on hover/move. Touch/pen: only while pressed (buttons === 1).
+    if (e.pointerType === 'mouse' || e.buttons === 1) moveSleighTo(e.clientX);
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; e.preventDefault(); }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; e.preventDefault(); }
+    if ((e.code === 'Space' || e.code === 'Enter') && state !== 'playing') {
+      // Let focused buttons handle Enter/Space natively; only use the shortcut otherwise.
+      if (document.activeElement === document.body) { e.preventDefault(); startToggle(); }
+    }
+    if (e.code === 'KeyP' && (state === 'playing' || state === 'paused')) {
+      if (state === 'playing') pauseGame(); else resumeGame();
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  });
+  function startToggle() {
+    if (state === 'paused') resumeGame(); else startGame();
+  }
+
+  // ================= Spawning =================
+  function progress() { return Math.min(1, Math.max(0, elapsed / ROUND_SECONDS)); }
+
+  function spawnItem() {
+    const p = progress();
+    const roll = Math.random();
+    const coalChance = 0.20 + p * 0.08;      // 20% -> 28% over the round
+    const starChance = 0.13;                  // steady 13%
+    let type;
+    if (roll < coalChance) type = 'coal';
+    else if (roll < coalChance + starChance) type = 'star';
+    else type = 'gift';
+
+    const speedBoost = 1 + p * 0.9;           // fall speed grows with progress
+    items.push({
+      type: type,
+      x: 30 + Math.random() * (W - 60),
+      y: -30,
+      age: 0,
+      phase: Math.random() * Math.PI * 2,
+      rot: (Math.random() - 0.5) * 0.5,
+      vy: (145 + Math.random() * 75) * speedBoost,
+      size: type === 'star' ? 17 : (type === 'coal' ? 16 : 18),
+      colour: GIFT_COLOURS[Math.floor(Math.random() * GIFT_COLOURS.length)],
+      // Irregular coal outline, generated once per lump.
+      lump: Array.from({ length: 8 }, function (_, i) {
+        const a = (i / 8) * Math.PI * 2;
+        const r = 0.72 + Math.random() * 0.42;
+        return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+      })
+    });
+  }
+
+  // ================= Update =================
+  function addPopup(x, y, text, colour) {
+    popups.push({ x: x, y: y, text: text, colour: colour, life: 0.95, maxLife: 0.95 });
+  }
+
+  function catchItem(item) {
+    if (item.type === 'gift') {
+      score += 10;
+      addPopup(item.x, sleigh.y - 56, '+10', '#ffe79a');
+    } else if (item.type === 'star') {
+      score += 30;
+      addPopup(item.x, sleigh.y - 56, '+30', '#ffd76a');
+    } else { // coal
+      score = Math.max(0, score - 15);
+      hearts -= 1;
+      shake = 0.28;
+      addPopup(item.x, sleigh.y - 56, '\u221215', '#ff9aa8');
+    }
+    renderHud();
+    if (hearts <= 0) endGame('coal');
+  }
+
+  function update(dt) {
+    // Keyboard movement
+    const speed = 580;
+    if (keys.left) sleigh.x -= speed * dt;
+    if (keys.right) sleigh.x += speed * dt;
+    sleigh.x = Math.max(SLEIGH_W / 2, Math.min(W - SLEIGH_W / 2, sleigh.x));
+
+    elapsed += dt;
+    if (elapsed >= ROUND_SECONDS) {
+      elapsed = ROUND_SECONDS;
+      renderHud();
+      endGame('time');
+      return;
+    }
+
+    // Spawn rate increases gradually: ~0.95s -> ~0.45s between items.
+    const p = progress();
+    const interval = (0.95 + (0.45 - 0.95) * p) * (0.75 + Math.random() * 0.5);
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) { spawnItem(); spawnTimer = interval; }
+
+    const rimY = sleigh.y - SLEIGH_TOP_OFFSET + 14; // basket rim line
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.age += dt;
+      it.y += it.vy * dt;
+      it.x += Math.sin(it.phase + it.age * 3) * 20 * dt;
+      it.x = Math.max(18, Math.min(W - 18, it.x));
+
+      const reachesBasket = it.y + it.size >= rimY && it.y - it.size <= rimY + 30;
+      const overBasket = Math.abs(it.x - sleigh.x) <= SLEIGH_W / 2 + it.size * 0.35;
+      if (reachesBasket && overBasket) {
+        items.splice(i, 1);
+        catchItem(it);
+        if (state !== 'playing') return; // game may have ended on this catch
+        continue;
+      }
+      if (it.y > H + 40) items.splice(i, 1); // missed — no penalty, ever
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pp = popups[i];
+      pp.life -= dt;
+      pp.y -= 42 * dt;
+      if (pp.life <= 0) popups.splice(i, 1);
+    }
+    if (shake > 0) shake = Math.max(0, shake - dt);
+
+    renderHud();
+  }
+
+  function updateSnow(dt) {
+    for (const f of flakes) {
+      f.y += f.speed * dt;
+      f.x += Math.sin(bgTime * 0.9 + f.phase) * f.sway * dt;
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      if (f.x < -6) f.x = W + 6;
+      if (f.x > W + 6) f.x = -6;
+    }
+  }
+
+  // ================= Drawing =================
+  function drawBackground() {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#07152e');
+    grad.addColorStop(0.55, '#12315e');
+    grad.addColorStop(0.82, '#1d4a7a');
+    grad.addColorStop(1, '#2a5d8f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Twinkling background stars
+    for (const s of bgStars) {
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(bgTime * 1.4 + s.tw));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#fff3d6';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Moon
+    const mx = W - 92, my = 62;
+    const moonGrad = ctx.createRadialGradient(mx - 8, my - 10, 6, mx, my, 34);
+    moonGrad.addColorStop(0, '#fffbe8');
+    moonGrad.addColorStop(0.6, '#f3e5b8');
+    moonGrad.addColorStop(1, '#dcc98f');
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,233,170,.5)';
+    ctx.shadowBlur = 26;
+    ctx.fillStyle = moonGrad;
+    ctx.beginPath(); ctx.arc(mx, my, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(180,160,105,.35)';
+    ctx.beginPath(); ctx.arc(mx + 10, my - 8, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx - 12, my + 10, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 3, my + 15, 3.4, 0, Math.PI * 2); ctx.fill();
+
+    // Distant hills
+    ctx.fillStyle = '#8fb0d8';
+    ctx.beginPath();
+    ctx.moveTo(0, H - 74);
+    ctx.bezierCurveTo(W * 0.25, H - 128, W * 0.45, H - 60, W * 0.68, H - 88);
+    ctx.bezierCurveTo(W * 0.85, H - 108, W * 0.95, H - 84, W, H - 78);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+    // Snowy ground
+    const groundGrad = ctx.createLinearGradient(0, H - 66, 0, H);
+    groundGrad.addColorStop(0, '#eef4fb');
+    groundGrad.addColorStop(1, '#f8fbff');
+    ctx.fillStyle = groundGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H - 52);
+    ctx.bezierCurveTo(W * 0.3, H - 74, W * 0.6, H - 38, W, H - 58);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+    // Ground sparkles
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (let i = 0; i < 26; i++) {
+      const sx = ((i * 137) % W + W) % W;
+      const sy = H - 14 - ((i * 53) % 26);
+      const tw = 0.4 + 0.6 * Math.abs(Math.sin(bgTime * 2 + i));
+      ctx.globalAlpha = tw * 0.8;
+      ctx.fillRect(sx, sy, 2.4, 2.4);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSnow() {
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    for (const f of flakes) {
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawGift(it) {
+    const s = it.size;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.rot + Math.sin(it.age * 2.4 + it.phase) * 0.14);
+    ctx.shadowColor = 'rgba(0,0,0,.35)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 3;
+    // Box
+    ctx.fillStyle = it.colour;
+    ctx.fillRect(-s * 0.85, -s * 0.55, s * 1.7, s * 1.35);
+    // Lid
+    ctx.fillRect(-s, -s * 0.95, s * 2, s * 0.5);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    // Ribbon
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillRect(-s * 0.16, -s * 0.95, s * 0.32, s * 1.75);
+    ctx.fillRect(-s, -s * 0.82, s * 2, s * 0.2);
+    // Bow
+    ctx.strokeStyle = '#ffd76a';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(-s * 0.38, -s * 1.12, s * 0.36, s * 0.2, -0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(s * 0.38, -s * 1.12, s * 0.36, s * 0.2, 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStarShape(cx, cy, rOuter, rInner) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawStar(it) {
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(Math.sin(it.age * 2 + it.phase) * 0.35);
+    ctx.shadowColor = 'rgba(255,215,106,.85)';
+    ctx.shadowBlur = 14;
+    const grad = ctx.createRadialGradient(-4, -6, 2, 0, 0, it.size);
+    grad.addColorStop(0, '#fff3b0');
+    grad.addColorStop(0.55, '#ffd76a');
+    grad.addColorStop(1, '#e3a81c');
+    drawStarShape(0, 0, it.size, it.size * 0.48);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#a97c14';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCoal(it) {
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.rot);
+    ctx.shadowColor = 'rgba(0,0,0,.45)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 3;
+    ctx.beginPath();
+    it.lump.forEach(function (p, i) {
+      const px = p.x * it.size, py = p.y * it.size * 0.85;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    const grad = ctx.createRadialGradient(-it.size * 0.3, -it.size * 0.35, 2, 0, 0, it.size * 1.25);
+    grad.addColorStop(0, '#5a6472');
+    grad.addColorStop(0.55, '#2b3038');
+    grad.addColorStop(1, '#14171c');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    // Facet highlights
+    ctx.strokeStyle = 'rgba(200,215,235,.4)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-it.size * 0.4, -it.size * 0.25);
+    ctx.lineTo(it.size * 0.1, it.size * 0.05);
+    ctx.lineTo(-it.size * 0.1, it.size * 0.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSleigh() {
+    const bob = state === 'playing' ? Math.sin(bgTime * 3.2) * 2.2 : Math.sin(bgTime * 1.5) * 1.2;
+    const x = sleigh.x;
+    const y = sleigh.y + bob;
+    const w = SLEIGH_W;
+    const rimY = y - SLEIGH_TOP_OFFSET + 14;
+
+    ctx.save();
+    // Soft shadow on the snow
+    ctx.fillStyle = 'rgba(20,50,90,.28)';
+    ctx.beginPath();
+    ctx.ellipse(x, sleigh.y + 30, w * 0.58, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Little gifts peeking out of the basket
+    ctx.fillStyle = '#c93a4b';
+    ctx.fillRect(x - 34, rimY - 14, 22, 16);
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillRect(x - 26, rimY - 14, 6, 16);
+    ctx.fillStyle = '#2a9d8f';
+    ctx.fillRect(x + 10, rimY - 11, 19, 13);
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillRect(x + 17, rimY - 11, 5, 13);
+
+    // Basket body (trapezoid, wider at the rim)
+    const bodyGrad = ctx.createLinearGradient(x, rimY, x, y + 22);
+    bodyGrad.addColorStop(0, '#a9713a');
+    bodyGrad.addColorStop(1, '#7a4a21');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, rimY);
+    ctx.lineTo(x + w / 2, rimY);
+    ctx.lineTo(x + w / 2 - 16, y + 20);
+    ctx.lineTo(x - w / 2 + 16, y + 20);
+    ctx.closePath();
+    ctx.fill();
+    // Plank lines
+    ctx.strokeStyle = 'rgba(60,35,10,.45)';
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 2; i++) {
+      const ly = rimY + i * 13;
+      const inset = i * 5;
+      ctx.beginPath();
+      ctx.moveTo(x - w / 2 + inset + (inset ? 4 : 0), ly);
+      ctx.lineTo(x + w / 2 - inset - (inset ? 4 : 0), ly);
+      ctx.stroke();
+    }
+    // Gold rim
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillRect(x - w / 2 - 3, rimY - 4, w + 6, 8);
+    ctx.fillStyle = 'rgba(169,124,20,.9)';
+    ctx.fillRect(x - w / 2 - 3, rimY + 3, w + 6, 2);
+
+    // Runners
+    ctx.strokeStyle = '#c9973f';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2 - 8, y + 22);
+    ctx.quadraticCurveTo(x - w / 2 - 12, y + 34, x - w / 2 + 10, y + 34);
+    ctx.lineTo(x + w / 2 - 14, y + 34);
+    ctx.quadraticCurveTo(x + w / 2 + 8, y + 34, x + w / 2 + 14, y + 22);
+    ctx.stroke();
+    // Runner struts
+    ctx.strokeStyle = '#8a5f1e';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 30, y + 19); ctx.lineTo(x - 30, y + 33);
+    ctx.moveTo(x + 30, y + 19); ctx.lineTo(x + 30, y + 33);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPopups() {
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 24px Georgia, "Times New Roman", serif';
+    for (const pp of popups) {
+      ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
+      ctx.fillStyle = pp.colour;
+      ctx.shadowColor = 'rgba(0,0,0,.5)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(pp.text, pp.x, pp.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  }
+
+  function render() {
+    ctx.save();
+    if (shake > 0) {
+      const mag = shake * 14;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+    drawBackground();
+    drawSnow();
+    for (const it of items) {
+      if (it.type === 'gift') drawGift(it);
+      else if (it.type === 'star') drawStar(it);
+      else drawCoal(it);
+    }
+    drawSleigh();
+    drawPopups();
+    ctx.restore();
+  }
+
+  // ================= Main loop =================
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.05) dt = 0.05; // clamp big jumps (tab switch etc.)
+    if (dt < 0) dt = 0;
+    bgTime += dt;
+    updateSnow(dt);
+    if (state === 'playing') update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  // ================= Go =================
+  resetGame();
+  setOverlay('idle');
+  renderHud();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

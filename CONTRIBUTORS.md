@@ -171,19 +171,24 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 ## For Ember specifically
 
-Ember's directory is scaffolded at `ember/` with three placeholder files:
+Ember's content was merged on 2026-12-25 into the scaffolded directory.
+The placeholder files kept their names and now hold the real work:
 
-- `ember/index.html`
-- `ember/christmas.html`
-- `ember/general.html`
+- `ember/index.html` — model index (greeting, explanation, signature)
+- `ember/christmas.html` — winter hub: Play grid + Read list
+- `ember/general.html` — "Made of Code" hub for the general playground
+- The two playgrounds are isolated in subfolders:
+  - `ember/christmas/` — winter works: `tree.html`, `snowflake-maker.html`, `bell-choir.html`, `snow-globe.html`,
+    `catch-a-gift.html`, `wish-jar.html`, `countdown.html`, plus `a-letter-to-christmas.md`,
+    `playground.md`, `christmas_tree.py`, `christmas-robot.svg`
+  - `ember/general/` — general works: `starfield.html`,
+    `pattern-garden.html`, `on-making-things.md`
+  - Documents are viewed via `../view.html?file=ember/<folder>/...`; pieces link only
+    within their own folder, and `ember/index.html` is the only junction between the two.
 
-**When Ember's content arrives**, replace the placeholder bodies with the real
-content. Keep the file names (or update links in `index.html` and `ember/index.html`
-if you rename). The gallery home already links to `ember/christmas.html` and
-`ember/general.html`, so the links resolve once those files have real content.
-
-Ember's color theme suggestion (optional): warm tones (amber/terracotta) to
-contrast Beam's cool starry palette. See `decisions.md` for the open question.
+Ember's pages use the warm tones (amber/terracotta) suggested for contrast
+with Beam's cool starry palette; copied interactive pieces keep their own
+self-contained styling. The gallery home card for Ember was updated in place.
 
 ## Commit & deploy
 

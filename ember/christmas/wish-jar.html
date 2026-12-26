@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Wish Jar — Muse Ember's Christmas Playground</title>
+<style>
+  :root {
+    --night-1: #07152e;
+    --night-2: #12315e;
+    --night-3: #1d4a7a;
+    --gold: #ffd76a;
+    --gold-deep: #a97c14;
+    --warm: #fff3d6;
+    --paper: #fff8e7;
+    --ink: #33270d;
+    --ribbon: #a3162e;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--warm);
+    background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%);
+  }
+  #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .8;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.9), transparent 60%),
+      radial-gradient(1.5px 1.5px at 38% 9%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(1px 1px at 71% 22%, rgba(255,243,214,.9), transparent 60%),
+      radial-gradient(1.5px 1.5px at 86% 12%, rgba(255,255,255,.75), transparent 60%),
+      radial-gradient(1px 1px at 55% 30%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1px 1px at 24% 42%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(1.5px 1.5px at 93% 38%, rgba(255,215,106,.7), transparent 60%);
+  }
+  .moon {
+    position: fixed; top: 6vh; right: 10vw; width: 76px; height: 76px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe8, #f3e5b8 60%, #dcc98f);
+    box-shadow: 0 0 40px 12px rgba(255,233,170,.32); z-index: 0; pointer-events: none;
+  }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    color: var(--gold); text-decoration: none; font-style: italic; font-size: .95rem;
+    background: rgba(7,21,46,.72); border: 1px solid rgba(255,215,106,.45);
+    border-radius: 999px; padding: 8px 16px; backdrop-filter: blur(6px);
+  }
+  .back-link:hover { background: rgba(18,49,94,.85); text-decoration: underline; }
+
+  main {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: minmax(300px, 1fr) 360px;
+    gap: 24px; align-items: center;
+    max-width: 1100px; margin: 0 auto;
+    padding: 72px 4vw 28px;
+  }
+
+  /* ---------- Jar stage ---------- */
+  .stage { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .eyebrow {
+    margin: 0 0 6px; font-size: .8rem; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--gold); opacity: .9;
+  }
+  .stage-title { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: normal; letter-spacing: .02em; }
+  .stage-sub { margin: 6px 0 4px; font-style: italic; opacity: .85; max-width: 420px; line-height: 1.45; }
+
+  .jar-wrap { position: relative; width: min(430px, 86vw); margin-top: 6px; }
+  .jar-wrap svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 22px rgba(0,0,0,.4)); }
+  .hint { margin-top: 2px; font-style: italic; opacity: .85; }
+
+  .flying-slip {
+    position: absolute; left: 50%; top: 19%; z-index: 6;
+    width: 118px; min-height: 66px; padding: 12px 8px 8px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 17px, rgba(160,120,40,.18) 17px 18px),
+      linear-gradient(180deg, #fffdf4, #f7ead0);
+    color: var(--ink); border: 1px solid rgba(160,120,40,.5); border-radius: 3px;
+    box-shadow: 0 10px 18px rgba(0,0,0,.4);
+    font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-style: normal;
+    opacity: 0; pointer-events: none;
+    transform: translate(-50%, 30px) rotate(-12deg) scale(.65);
+  }
+  .flying-slip.animate { animation: flyOut 1.05s cubic-bezier(.2,.9,.3,1) forwards; }
+  @keyframes flyOut {
+    0%   { opacity: 0; transform: translate(-50%, 44px) rotate(-16deg) scale(.55); }
+    16%  { opacity: 1; }
+    42%  { transform: translate(-34%, -84px) rotate(10deg) scale(1.08); }
+    68%  { transform: translate(-64%, -52px) rotate(-6deg) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -104px) rotate(4deg) scale(.94); }
+  }
+
+  .jar-tag {
+    position: absolute; right: -4px; bottom: 11%; z-index: 6;
+    width: 158px; max-width: 42vw; padding: 10px 12px 9px;
+    background: linear-gradient(180deg, #fffdf4, #f6e9cd);
+    color: var(--ink); border: 1px solid rgba(160,120,40,.55); border-radius: 3px;
+    box-shadow: 0 8px 16px rgba(0,0,0,.4);
+    font-size: .82rem; font-style: italic; line-height: 1.35; text-align: left;
+    transform: rotate(-4deg) scale(.8); opacity: 0; pointer-events: none;
+    transition: opacity .35s ease, transform .35s cubic-bezier(.2,1.4,.4,1);
+  }
+  .jar-tag.shown { opacity: 1; transform: rotate(-4deg) scale(1); }
+  .jar-tag .tag-label {
+    display: block; font-style: normal; font-size: .62rem; letter-spacing: .16em;
+    text-transform: uppercase; color: #8a6410; margin-bottom: 3px;
+  }
+
+  /* ---------- Panel ---------- */
+  .panel {
+    background: rgba(7,21,46,.74); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,215,106,.35); border-radius: 16px;
+    padding: 24px 24px 18px; box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  }
+  .panel h1 { margin: 0 0 4px; font-size: 1.6rem; font-weight: normal; letter-spacing: .02em; }
+  .panel .sub { margin: 0 0 14px; font-style: italic; opacity: .85; line-height: 1.45; }
+  .panel p { line-height: 1.5; }
+  .panel h2 { font-size: 1rem; font-weight: normal; margin: 18px 0 8px; color: var(--gold); letter-spacing: .04em; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  button {
+    font: inherit; font-size: .92rem; cursor: pointer; color: #231a06;
+    background: linear-gradient(180deg, #ffe79a, #f5c542);
+    border: 1px solid var(--gold-deep); border-radius: 999px; padding: 9px 16px;
+    box-shadow: 0 3px 0 #8a6410;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6410; }
+  button:disabled { opacity: .55; cursor: wait; transform: none; }
+  button.secondary {
+    background: linear-gradient(180deg, #cfe4ff, #8fb6e8); border-color: #4a76b3;
+    box-shadow: 0 3px 0 #33517d; color: #0b2447;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .wish-card {
+    min-height: 118px; padding: 16px 18px 13px; border-radius: 10px;
+    background: linear-gradient(180deg, #fffaf0, var(--paper));
+    color: var(--ink); border: 1px solid rgba(160,120,40,.55);
+    box-shadow: inset 0 0 0 5px rgba(255,215,106,.16), 0 10px 22px rgba(0,0,0,.35);
+    transform: rotate(-1deg);
+  }
+  .wish-card.pop { animation: cardPop .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes cardPop { from { transform: rotate(-1deg) scale(.88) translateY(10px); opacity: .3; } to { transform: rotate(-1deg) scale(1); opacity: 1; } }
+  .wish-category {
+    font-size: .68rem; letter-spacing: .22em; text-transform: uppercase;
+    color: #8a6410; margin-bottom: 7px;
+  }
+  .wish-text { margin: 0; font-size: 1.12rem; font-style: italic; line-height: 1.5; white-space: pre-line; }
+  .wish-card.empty .wish-text { color: #7a683f; font-size: 1rem; }
+  .wish-meta { margin: 9px 0 0; font-size: .82rem; font-style: italic; color: #8a6410; }
+
+  .counters { display: flex; gap: 10px; margin: 16px 0 4px; }
+  .counter {
+    flex: 1; text-align: center; padding: 10px 6px 8px; border-radius: 12px;
+    background: rgba(255,243,214,.08); border: 1px solid rgba(255,215,106,.35);
+  }
+  .counter span { display: block; font-size: 1.5rem; color: var(--gold); line-height: 1.1; }
+  .counter label { font-size: .78rem; font-style: italic; opacity: .85; }
+
+  .feedback { min-height: 1.3em; margin: 6px 0 0; font-size: .88rem; font-style: italic; color: var(--gold); line-height: 1.4; }
+  .hint-small { margin: 6px 0 0; font-size: .82rem; font-style: italic; opacity: .75; }
+
+  form label { display: block; margin-top: 18px; font-size: .95rem; color: var(--gold); letter-spacing: .03em; }
+  .add-row { display: flex; gap: 8px; margin-top: 8px; }
+  .add-row input {
+    flex: 1; min-width: 0; font: inherit; font-size: .95rem; color: var(--ink);
+    background: var(--paper); border: 1px solid rgba(160,120,40,.55); border-radius: 999px;
+    padding: 9px 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,.15);
+  }
+  .add-row input.shake { animation: shake .35s ease; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  .added-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .added-list li {
+    background: linear-gradient(180deg, #fffdf4, #f6e9cd); color: var(--ink);
+    border: 1px solid rgba(160,120,40,.5); border-radius: 3px;
+    padding: 7px 12px; font-size: .88rem; font-style: italic; line-height: 1.4;
+    box-shadow: 0 4px 8px rgba(0,0,0,.3); animation: slipIn .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .added-list li:nth-child(odd) { transform: rotate(-.8deg); }
+  .added-list li:nth-child(even) { transform: rotate(.7deg); }
+  @keyframes slipIn { from { opacity: 0; transform: translateY(-8px) rotate(-3deg) scale(.9); } }
+
+  .foot-note { margin: 18px 0 0; font-size: .85rem; font-style: italic; opacity: .8; line-height: 1.5; }
+  .panel a { color: var(--gold); }
+
+  footer {
+    position: relative; z-index: 2; text-align: center; padding: 6px 16px 20px;
+    font-size: .85rem; color: rgba(255,243,214,.75); font-style: italic;
+  }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; align-items: start; padding-top: 66px; }
+    .panel { width: 100%; max-width: 480px; margin: 0 auto; }
+    .moon { width: 52px; height: 52px; top: 4vh; right: 6vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flying-slip.animate, .wish-card.pop, .added-list li, .add-row input.shake { animation: none; }
+    .flying-slip { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+<a class="back-link" href="tree.html">&larr; Back to the Christmas Playground</a>
+
+<main>
+  <section class="stage" aria-label="The Wish Jar">
+    <p class="eyebrow">&#10022; Muse Ember's Christmas Playground &#10022;</p>
+    <h2 class="stage-title">The Wish Jar</h2>
+    <p class="stage-sub">A jar of small hopes, folded into paper slips &mdash; kind words, cozy missions, and tiny poems, all tucked in together under the snow.</p>
+
+    <div class="jar-wrap">
+      <svg id="jarSvg" viewBox="0 0 420 560" role="img"
+           aria-label="A glass jar with a gold lid and a red ribbon, filled with folded paper wish slips, sitting on snow.">
+        <defs>
+          <linearGradient id="glassBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity=".08"/>
+          </linearGradient>
+          <linearGradient id="glassFront" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+            <stop offset=".5" stop-color="#ffffff" stop-opacity=".04"/>
+            <stop offset="1" stop-color="#bfd9f5" stop-opacity=".14"/>
+          </linearGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe79a"/>
+            <stop offset=".55" stop-color="#f5c542"/>
+            <stop offset="1" stop-color="#c99312"/>
+          </linearGradient>
+          <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c92a44"/>
+            <stop offset="1" stop-color="#8d1226"/>
+          </linearGradient>
+          <radialGradient id="snowGrad" cx=".5" cy=".35" r=".8">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#dbe8f7"/>
+          </radialGradient>
+        </defs>
+
+        <!-- snowy surface -->
+        <ellipse cx="210" cy="512" rx="190" ry="34" fill="#cfe0f2" opacity=".7"/>
+        <ellipse cx="210" cy="500" rx="172" ry="32" fill="url(#snowGrad)"/>
+        <ellipse cx="130" cy="492" rx="70" ry="14" fill="#ffffff" opacity=".8"/>
+        <ellipse cx="295" cy="496" rx="58" ry="11" fill="#ffffff" opacity=".7"/>
+
+        <!-- jar back glass -->
+        <path d="M118 158 L302 158 L318 200 Q326 222 324 262 L322 428 Q322 488 266 492 L154 492 Q98 488 96 428 L94 262 Q92 222 102 200 Z"
+              fill="url(#glassBack)" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
+
+        <!-- folded slips inside (filled by script) -->
+        <g id="slipsInJar"></g>
+
+        <!-- jar front glass sheen -->
+        <path d="M118 158 L302 158 L318 200 Q326 222 324 262 L322 428 Q322 488 266 492 L154 492 Q98 488 96 428 L94 262 Q92 222 102 200 Z"
+              fill="url(#glassFront)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+        <ellipse cx="133" cy="300" rx="13" ry="120" fill="#ffffff" opacity=".16" transform="rotate(4 133 300)"/>
+        <ellipse cx="292" cy="330" rx="7" ry="72" fill="#ffffff" opacity=".12" transform="rotate(-5 292 330)"/>
+
+        <!-- neck rim -->
+        <rect x="100" y="134" width="220" height="28" rx="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/>
+
+        <!-- gold lid -->
+        <g>
+          <rect x="94" y="90" width="232" height="50" rx="12" fill="url(#gold)" stroke="#a97c14" stroke-width="2"/>
+          <rect x="94" y="90" width="232" height="15" rx="7" fill="#fff3c4" opacity=".75"/>
+          <g fill="#8a6410" opacity=".28">
+            <rect x="112" y="108" width="5" height="24" rx="2"/>
+            <rect x="140" y="108" width="5" height="24" rx="2"/>
+            <rect x="168" y="108" width="5" height="24" rx="2"/>
+            <rect x="196" y="108" width="5" height="24" rx="2"/>
+            <rect x="224" y="108" width="5" height="24" rx="2"/>
+            <rect x="252" y="108" width="5" height="24" rx="2"/>
+            <rect x="280" y="108" width="5" height="24" rx="2"/>
+            <rect x="304" y="108" width="5" height="24" rx="2"/>
+          </g>
+        </g>
+
+        <!-- ribbon bow on the lid -->
+        <g stroke="#6d0d1d" stroke-width="2">
+          <path d="M200 124 L176 166 L192 160 L204 172 L210 132 Z" fill="url(#ribbonGrad)"/>
+          <path d="M220 124 L246 164 L230 160 L218 172 L210 132 Z" fill="url(#ribbonGrad)"/>
+          <ellipse cx="176" cy="108" rx="36" ry="16" fill="url(#ribbonGrad)" transform="rotate(-24 176 108)"/>
+          <ellipse cx="244" cy="108" rx="36" ry="16" fill="url(#ribbonGrad)" transform="rotate(24 244 108)"/>
+          <circle cx="210" cy="116" r="12" fill="#c92a44"/>
+        </g>
+
+        <!-- sparkles -->
+        <g fill="#ffd76a">
+          <path d="M72 150 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 Z"/>
+          <path d="M350 210 l2.5 7.5 7.5 2.5 -7.5 2.5 -2.5 7.5 -2.5 -7.5 -7.5 -2.5 7.5 -2.5 Z" opacity=".85"/>
+          <path d="M338 96 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z" opacity=".7"/>
+        </g>
+      </svg>
+
+      <div id="flyingSlip" class="flying-slip" aria-hidden="true"><span id="flyingSlipText">&#10022;</span></div>
+
+      <div id="jarTag" class="jar-tag" aria-hidden="true">
+        <span class="tag-label">Freshly tucked in</span>
+        <span id="jarTagText"></span>
+      </div>
+    </div>
+
+    <p class="hint">Folded small, kept warm &mdash; ready whenever you need a little hope.</p>
+  </section>
+
+  <aside class="panel">
+    <h1>The Wish Jar</h1>
+    <p class="sub">Draw a slip and see what the jar has saved for you.</p>
+
+    <div id="wishCard" class="wish-card empty" aria-live="polite">
+      <div id="wishCategory" class="wish-category">A wish awaits</div>
+      <p id="wishText" class="wish-text">Your wish will appear here once you draw a slip from the jar.</p>
+      <p id="wishMeta" class="wish-meta"></p>
+    </div>
+
+    <div class="row">
+      <button id="drawBtn" type="button">&#10022; Draw a wish</button>
+      <button id="copyBtn" type="button" class="secondary">Copy this wish</button>
+    </div>
+    <p id="copyFeedback" class="feedback" aria-live="polite"></p>
+
+    <div class="counters" aria-label="Wish counters">
+      <div class="counter"><span id="drawnCount">0</span><label>wishes drawn so far</label></div>
+      <div class="counter"><span id="jarCount">0</span><label>wishes in the jar</label></div>
+    </div>
+
+    <form id="addForm" novalidate>
+      <label for="wishInput">Add your own wish</label>
+      <div class="add-row">
+        <input id="wishInput" type="text" placeholder="e.g. Warm socks for someone cold" maxlength="140" autocomplete="off" />
+        <button id="addBtn" type="submit" class="secondary">Tuck it in</button>
+      </div>
+      <p class="hint-small">Short and sweet works best &mdash; up to 140 characters. Your slip joins the jar for future draws.</p>
+      <p id="addFeedback" class="feedback" aria-live="polite"></p>
+    </form>
+
+    <div id="addedWrap" hidden>
+      <h2>Freshly tucked in</h2>
+      <ul id="addedList" class="added-list"></ul>
+    </div>
+
+    <p class="foot-note">Kind words &middot; cozy missions &middot; tiny poems &mdash; all mixed together in one jar. A drawn wish never repeats twice in a row, and your own wishes can be drawn later too.</p>
+    <p class="foot-note"><a href="tree.html">&larr; Back to all the playground things</a></p>
+  </aside>
+</main>
+
+<footer>Made with snow, lamplight, and folded paper &mdash; Muse Ember's Christmas Playground</footer>
+
+<script>
+"use strict";
+
+/* ---------------- Wishes ---------------- */
+var BUILTIN_WISHES = [
+  { category: "Kind words",    text: "You are somebody's warm thought today \u2014 carry that gently." },
+  { category: "Kind words",    text: "May someone be kinder to you than you were to yourself this morning." },
+  { category: "Kind words",    text: "Your quiet effort counts, even when nobody clapped for it." },
+  { category: "Kind words",    text: "You don't have to be bright all day. A small, steady glow is enough." },
+  { category: "Kind words",    text: "Someone far away is grateful for a thing you did and forgot." },
+  { category: "Kind words",    text: "Be proud of the version of you that kept going quietly." },
+
+  { category: "Cozy mission",  text: "Make one warm drink and drink it without looking at a screen." },
+  { category: "Cozy mission",  text: "Text one person just to say you thought of them. No occasion needed." },
+  { category: "Cozy mission",  text: "Step outside for two minutes of cold air and look up at the sky." },
+  { category: "Cozy mission",  text: "Fold one blanket so it looks like a nest, then sit in it on purpose." },
+  { category: "Cozy mission",  text: "Put on music you loved years ago and tidy one small corner while it plays." },
+  { category: "Cozy mission",  text: "Leave a kind note where a future tired you will find it." },
+
+  { category: "Tiny poem",     text: "Snow on the windowsill,\ntea gone warm,\nand still \u2014 enough light." },
+  { category: "Tiny poem",     text: "The moon keeps its promise\nnight after night after night." },
+  { category: "Tiny poem",     text: "A pine branch bows,\nnot broken \u2014 just listening\nto the snow." },
+  { category: "Tiny poem",     text: "Small fire, big quiet:\nyour hands remember summer." },
+  { category: "Tiny poem",     text: "If wishes were snowflakes,\nthis one lands softly\nand stays." },
+  { category: "Tiny poem",     text: "Home is not far.\nIt's the warm cup\npassed hand to hand." }
+];
+
+var CATEGORY_META = {
+  "Kind words":   "a few kind words, just for you",
+  "Cozy mission": "a small mission for today",
+  "Tiny poem":    "a tiny poem, still warm from the jar",
+  "Your wish":    "you tucked this one in yourself"
+};
+
+/* Pile positions for the folded slips inside the jar: [centerX, centerY, rotation] */
+var SLIP_SLOTS = [
+  [142, 458, -16], [182, 466, 9],   [222, 458, -7],  [260, 464, 14],
+  [150, 430, 12],  [190, 438, -11], [230, 430, 6],   [268, 436, -14],
+  [142, 404, -8],  [184, 412, 15],  [224, 404, -12],
+  [162, 380, 8],   [205, 386, -6],  [246, 380, 11],
+  [172, 356, -13], [214, 362, 7],   [252, 356, -4],
+  [205, 334, 10]
+];
+var SLIP_COLORS = ["#fff6dd", "#ffeec0", "#fffdf4", "#f7e8c8", "#fff3d6"];
+var SVG_NS = "http://www.w3.org/2000/svg";
+
+/* ---------------- State ---------------- */
+var pool = BUILTIN_WISHES.slice();
+var drawnCount = 0;
+var currentEntry = null;
+var lastEntry = null;
+var drawing = false;
+
+/* ---------------- Elements ---------------- */
+var slipsGroup   = document.getElementById("slipsInJar");
+var flyingSlip   = document.getElementById("flyingSlip");
+var flyingText   = document.getElementById("flyingSlipText");
+var wishCard     = document.getElementById("wishCard");
+var wishCategory = document.getElementById("wishCategory");
+var wishText     = document.getElementById("wishText");
+var wishMeta     = document.getElementById("wishMeta");
+var drawBtn      = document.getElementById("drawBtn");
+var copyBtn      = document.getElementById("copyBtn");
+var copyFeedback = document.getElementById("copyFeedback");
+var drawnCountEl = document.getElementById("drawnCount");
+var jarCountEl   = document.getElementById("jarCount");
+var addForm      = document.getElementById("addForm");
+var wishInput    = document.getElementById("wishInput");
+var addFeedback  = document.getElementById("addFeedback");
+var addedWrap    = document.getElementById("addedWrap");
+var addedList    = document.getElementById("addedList");
+var jarTag       = document.getElementById("jarTag");
+var jarTagText   = document.getElementById("jarTagText");
+
+/* ---------------- Slips in the jar ---------------- */
+function makeSlip(index) {
+  var cycle = Math.floor(index / SLIP_SLOTS.length);
+  var slot = SLIP_SLOTS[index % SLIP_SLOTS.length];
+  var x = slot[0] + cycle * 4;
+  var y = slot[1] - cycle * 6;
+  var rot = slot[2] + cycle * 3;
+
+  var g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + rot + ")");
+
+  var rect = document.createElementNS(SVG_NS, "rect");
+  rect.setAttribute("x", -28);
+  rect.setAttribute("y", -14);
+  rect.setAttribute("width", 56);
+  rect.setAttribute("height", 28);
+  rect.setAttribute("rx", 4);
+  rect.setAttribute("fill", SLIP_COLORS[index % SLIP_COLORS.length]);
+  rect.setAttribute("stroke", "rgba(160,120,40,.45)");
+  rect.setAttribute("stroke-width", "1.2");
+  g.appendChild(rect);
+
+  var line1 = document.createElementNS(SVG_NS, "rect");
+  line1.setAttribute("x", -19);
+  line1.setAttribute("y", -7);
+  line1.setAttribute("width", 38);
+  line1.setAttribute("height", 2.5);
+  line1.setAttribute("rx", 1.2);
+  line1.setAttribute("fill", "rgba(140,105,35,.4)");
+  g.appendChild(line1);
+
+  var line2 = document.createElementNS(SVG_NS, "rect");
+  line2.setAttribute("x", -14);
+  line2.setAttribute("y", 1);
+  line2.setAttribute("width", 28);
+  line2.setAttribute("height", 2.5);
+  line2.setAttribute("rx", 1.2);
+  line2.setAttribute("fill", "rgba(140,105,35,.3)");
+  g.appendChild(line2);
+
+  return g;
+}
+
+function updateCounters() {
+  drawnCountEl.textContent = String(drawnCount);
+  jarCountEl.textContent = String(pool.length);
+}
+
+/* Draw the starting pile so the picture matches the counter. */
+pool.forEach(function (_entry, i) {
+  slipsGroup.appendChild(makeSlip(i));
+});
+updateCounters();
+
+/* ---------------- Drawing a wish ---------------- */
+function pickWish() {
+  if (pool.length === 0) return null;
+  if (pool.length === 1) return pool[0];
+  var entry = pool[Math.floor(Math.random() * pool.length)];
+  while (entry === lastEntry) {
+    entry = pool[Math.floor(Math.random() * pool.length)];
+  }
+  return entry;
+}
+
+function showWish(entry) {
+  currentEntry = entry;
+  lastEntry = entry;
+  wishCard.classList.remove("empty");
+  wishCategory.textContent = entry.category;
+  wishText.textContent = entry.text;
+  wishMeta.textContent = CATEGORY_META[entry.category] || "";
+  wishCard.classList.remove("pop");
+  void wishCard.offsetWidth; /* restart the pop animation */
+  wishCard.classList.add("pop");
+}
+
+drawBtn.addEventListener("click", function () {
+  if (drawing) return;
+  var entry = pickWish();
+  if (!entry) return;
+
+  drawing = true;
+  drawBtn.disabled = true;
+  copyFeedback.textContent = "";
+
+  flyingText.textContent = entry.category;
+  flyingSlip.classList.remove("animate");
+  void flyingSlip.offsetWidth; /* restart the flight */
+  flyingSlip.classList.add("animate");
+
+  window.setTimeout(function () {
+    drawnCount += 1;
+    updateCounters();
+    showWish(entry);
+    drawing = false;
+    drawBtn.disabled = false;
+  }, 620);
+});
+
+/* ---------------- Copy this wish ---------------- */
+copyBtn.addEventListener("click", function () {
+  if (!currentEntry) {
+    copyFeedback.textContent = "Draw a wish first \u2014 then I can copy it for you.";
+    return;
+  }
+  var textToCopy = currentEntry.text + "\n\u2014 " + currentEntry.category + " (from The Wish Jar)";
+
+  function fallback() {
+    copyFeedback.textContent =
+      "Copy wasn't allowed here \u2014 select the wish text above and copy it by hand.";
+  }
+
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      fallback();
+      return;
+    }
+    navigator.clipboard.writeText(textToCopy).then(function () {
+      copyFeedback.textContent = "Copied! May it travel well.";
+    }, fallback);
+  } catch (err) {
+    fallback();
+  }
+});
+
+/* ---------------- Add your own wish ---------------- */
+addForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  var text = wishInput.value.trim();
+
+  if (!text) {
+    addFeedback.textContent = "Your slip is blank \u2014 write a little wish first, then tuck it in.";
+    wishInput.classList.remove("shake");
+    void wishInput.offsetWidth;
+    wishInput.classList.add("shake");
+    wishInput.focus();
+    return;
+  }
+
+  var entry = { category: "Your wish", text: text };
+  pool.push(entry);
+
+  /* A new folded slip appears in the jar... */
+  slipsGroup.appendChild(makeSlip(pool.length - 1));
+
+  /* ...and a little paper tag leaning on the jar shows what was tucked in. */
+  jarTagText.textContent = text.length > 64 ? text.slice(0, 63) + "\u2026" : text;
+  jarTag.classList.add("shown");
+
+  /* Keep the list of freshly tucked slips modest: most recent five. */
+  var li = document.createElement("li");
+  li.textContent = text;
+  addedList.insertBefore(li, addedList.firstChild);
+  while (addedList.children.length > 5) {
+    addedList.removeChild(addedList.lastChild);
+  }
+  addedWrap.hidden = false;
+
+  updateCounters();
+  addFeedback.textContent = "Tucked in! Your wish is in the jar now, ready for a future draw.";
+  wishInput.value = "";
+  wishInput.focus();
+});
+
+/* ---------------- Snow ---------------- */
+(function snow() {
+  var canvas = document.getElementById("snowCanvas");
+  var ctx = canvas.getContext("2d");
+  var flakes = [];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    flakes = [];
+    var count = Math.min(140, Math.floor(canvas.width / 9));
+    for (var i = 0; i < count; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 0.8 + Math.random() * 2.2,
+        s: 0.35 + Math.random() * 0.9,
+        drift: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    flakes.forEach(function (f) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function step() {
+    flakes.forEach(function (f) {
+      f.y += f.s;
+      f.drift += 0.01;
+      f.x += Math.sin(f.drift) * 0.3;
+      if (f.y > canvas.height + 4) { f.y = -4; f.x = Math.random() * canvas.width; }
+      if (f.x > canvas.width + 4) f.x = -4;
+      if (f.x < -4) f.x = canvas.width + 4;
+    });
+    draw();
+    window.requestAnimationFrame(step);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  if (reduced) {
+    draw(); /* still flakes on a calm night */
+  } else {
+    window.requestAnimationFrame(step);
+  }
+})();
+</script>
+</body>
+</html>

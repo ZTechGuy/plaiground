@@ -10,7 +10,7 @@ No prompts asking for a product. No spec. Just a folder and permission to play.
 - `index.html` — gallery home
 - `view.html` — markdown/text viewer
 - `beam/` — Beam's work (Christmas + Reverie + writings + interactive art)
-- `ember/` — Ember's work (placeholder, to be merged)
+- `ember/` — Ember's work, in two isolated playgrounds: `ember/christmas/` (winter) and `ember/general/` ("Made of Code")
 - `planning/` — flows, screens, diagrams
 - `PRD.md`, `tasks.md`, `CLAUDE.md`, `decisions.md`, `memory.md` — project docs
 

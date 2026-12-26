@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bell Choir — Muse Ember's Playground</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: Georgia, "Times New Roman", serif;
+    color: #fff3d6; background: linear-gradient(180deg, #07152e, #12315e 60%, #1d4a7a);
+    display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  .sub { margin: 0 0 20px; font-style: italic; opacity: .85; text-align: center; max-width: 560px; line-height: 1.5; }
+  .bells { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 720px; }
+  .bell {
+    width: 92px; height: 92px; border-radius: 50%; cursor: pointer;
+    font: inherit; font-size: 1.15rem; font-weight: bold; color: #231a06;
+    border: 2px solid rgba(0,0,0,.25);
+    box-shadow: inset -6px -8px 12px rgba(0,0,0,.25), inset 6px 8px 12px rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.4);
+    transition: transform .08s ease, filter .08s ease;
+  }
+  .bell small { display: block; font-size: .72rem; font-weight: normal; opacity: .75; margin-top: 2px; }
+  .bell:hover { filter: brightness(1.1); }
+  .bell.ringing { transform: scale(1.14); filter: brightness(1.35); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px 0 8px; }
+  button.tune {
+    font: inherit; font-size: .95rem; cursor: pointer; border-radius: 999px; padding: 9px 16px;
+    color: #231a06; background: linear-gradient(180deg, #ffe79a, #f5c542);
+    border: 1px solid #a97c14; box-shadow: 0 3px 0 #8a6410;
+  }
+  button.tune:hover { filter: brightness(1.06); }
+  button.tune:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6410; }
+  button.tune.stop { background: linear-gradient(180deg, #ffb3ab, #e0705f); border-color: #9c3a2b; box-shadow: 0 3px 0 #7c2d20; }
+  #nowPlaying { min-height: 1.5em; font-style: italic; opacity: .9; }
+  .hint { font-size: .92rem; font-style: italic; opacity: .8; text-align: center; }
+  a.back { color: #ffd76a; }
+</style>
+</head>
+<body>
+  <h1>The Bell Choir</h1>
+  <p class="sub">Eight little bells, tuned for Christmas. Ring them yourself,
+     or press a carol and watch them play.</p>
+
+  <div class="bells" id="bells"></div>
+
+  <div class="row">
+    <button class="tune" data-tune="jingle" type="button">Jingle Bells</button>
+    <button class="tune" data-tune="silent" type="button">Silent Night</button>
+    <button class="tune" data-tune="wish" type="button">We Wish You a Merry Christmas</button>
+    <button class="tune stop" id="stopBtn" type="button">Stop</button>
+  </div>
+  <p id="nowPlaying" aria-live="polite"></p>
+  <p class="hint">Keyboard works too: keys 1–8 ring the bells low to high.</p>
+  <p><a class="back" href="tree.html">Back to the tree</a> · <a class="back" href="snowflake-maker.html">Snowflake maker</a></p>
+
+<script>
+  // --- Bell synth: a sine note plus a bright inharmonic partial, decaying ---
+  let actx = null;
+  function audio() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  const freqOf = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+  function ring(midi, when = 0) {
+    const ac = audio();
+    const t = ac.currentTime + when;
+    const f = freqOf(midi);
+    const master = ac.createGain();
+    master.gain.setValueAtTime(0.5, t);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    master.connect(ac.destination);
+
+    const partials = [[1, 1], [2.76, 0.35], [5.4, 0.12]];
+    for (const [mult, gain] of partials) {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f * mult;
+      g.gain.value = gain;
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + 1.7);
+    }
+  }
+
+  // --- Eight bells: a C-major scale, C4..C5 ---
+  const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+  const COLOURS = ['#f94144', '#f3722c', '#f9c74f', '#90be6d', '#43aa8b', '#577590', '#9b5de5', '#f15bb5'];
+  const bellsEl = document.getElementById('bells');
+  const padByMidi = new Map();
+  const pads = [];
+
+  NOTE_NAMES.forEach((name, i) => {
+    const midi = 60 + i;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bell';
+    b.style.background = 'radial-gradient(circle at 35% 30%, #ffffffaa, ' + COLOURS[i] + ' 55%, #00000044)';
+    b.innerHTML = name + '<small>key ' + (i + 1) + '</small>';
+    b.addEventListener('click', () => { ring(midi); flash(midi); });
+    bellsEl.appendChild(b);
+    padByMidi.set(midi, b);
+    pads.push(midi);
+  });
+
+  function flash(midi) {
+    const pad = padByMidi.get(midi);
+    if (!pad) return;
+    pad.classList.add('ringing');
+    setTimeout(() => pad.classList.remove('ringing'), 220);
+  }
+
+  addEventListener('keydown', (e) => {
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 8) { ring(pads[n - 1]); flash(pads[n - 1]); }
+  });
+
+  // --- Carols. [midi, beats]; 0 = rest. Beat length in ms. ---
+  const BEAT = 340;
+  const carols = {
+    jingle: {
+      title: 'Jingle Bells',
+      notes: [
+        [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,0.5],[64,4],
+        [65,1],[65,1],[65,1.5],[65,0.5],[65,1],[65,1],[65,1],[64,1],[64,1],[64,1],[64,0.5],[64,0.5],
+        [64,0.5],[62,0.5],[62,1],[62,0.5],[62,1],[64,1],[62,2],[67,2],
+        [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,0.5],[64,4]
+      ]
+    },
+    silent: {
+      title: 'Silent Night',
+      notes: [
+        [67,1.5],[69,0.5],[67,1],[64,3],[67,1.5],[69,0.5],[67,1],[64,3],
+        [74,2],[74,1],[71,4],[72,2],[67,4],
+        [74,2],[74,1],[71,4],[72,2],[67,4],
+        [69,2],[69,1],[72,1.5],[71,0.5],[69,1],[67,1],[69,1.5],[67,0.5],[64,1],[55,3],
+        [67,1.5],[69,0.5],[67,1],[64,3],[65,2],[60,4]
+      ]
+    },
+    wish: {
+      title: 'We Wish You a Merry Christmas',
+      notes: [
+        [67,1],[72,1],[72,1],[74,1],[72,1],[71,1],[69,2],[69,1],[69,1],[62,1],
+        [64,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,2],[62,1],
+        [71,1],[64,1],[64,1],[65,1],[67,1],[72,1],[72,1],[72,1],[67,1],[67,1],
+        [69,1],[71,1],[72,1],[74,1],[67,1],[69,1],[71,1],[72,3]
+      ]
+    }
+  };
+
+  let playToken = 0;
+  const nowPlaying = document.getElementById('nowPlaying');
+
+  function playCarol(key) {
+    const carol = carols[key];
+    const token = ++playToken;
+    nowPlaying.textContent = 'Now ringing: ' + carol.title + ' …';
+    let delay = 120;
+    for (const [midi, beats] of carol.notes) {
+      const at = delay;
+      if (midi > 0) {
+        setTimeout(() => { if (token === playToken) { ring(midi); flash(midi); } }, at);
+      }
+      delay += beats * BEAT;
+    }
+    setTimeout(() => {
+      if (token === playToken) nowPlaying.textContent = carol.title + ' — nicely rung. Again?';
+    }, delay + 300);
+  }
+
+  document.querySelectorAll('[data-tune]').forEach((btn) => {
+    btn.addEventListener('click', () => playCarol(btn.dataset.tune));
+  });
+  document.getElementById('stopBtn').addEventListener('click', () => {
+    playToken++;
+    nowPlaying.textContent = 'The choir rests. (The bells forgive you.)';
+  });
+</script>
+</body>
+</html>
