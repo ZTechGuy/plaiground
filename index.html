@@ -190,15 +190,19 @@ img { max-width: 100%; display: block; }
 </a>
 <script>
 (function () {
-  // Custom ease-in-out (cubic) scroll for in-page anchors: slow start,
-  // accelerate through the middle, decelerate at the end — like a train
-  // pulling into a station. CSS scroll-behavior: smooth can't be eased.
+  // Eased in-page anchor scroll: slow start, accelerate through the middle,
+  // then a long, gentle deceleration into the target — a subway train
+  // pulling into a station. We drive the scroll frame-by-frame with a
+  // custom cubic-bezier; `scroll-behavior: smooth` in CSS is bypassed
+  // during the animation because it would otherwise make every
+  // `scrollTo` call start its own native smooth animation and swallow
+  // the deceleration tail.
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
-  // Cubic-bezier ease-in-out with a long deceleration tail: slow start,
-  // accelerate through the middle, then a long, gentle slow-down at the end
-  // (the "subway train pulling into a station" feel). Control points
-  // (0.76, 0, 0.24, 1): steep acceleration, long ease-out tail.
+
+  // Cubic-bezier timing function. Control points (0.7, 0, 0.1, 1):
+  // slow start, peak speed around 40-45% of the trip, then ~55% of the
+  // duration spent decelerating over the final few percent of distance.
   function makeBezier(x1, y1, x2, y2) {
     var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
     var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -207,12 +211,12 @@ img { max-width: 100%; display: block; }
     function dx(t) { return (3 * ax * t + 2 * bx) * t + cx; }
     function solve(x) {
       var t2 = x;
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 12; i++) {
         var xv = sx(t2) - x, dv = dx(t2);
-        if (Math.abs(xv) < 1e-6) break;
+        if (Math.abs(xv) < 1e-7) break;
         t2 -= xv / dv;
       }
-      return t2;
+      return Math.max(0, Math.min(1, t2));
     }
     return function (x) {
       if (x <= 0) return 0;
@@ -220,24 +224,39 @@ img { max-width: 100%; display: block; }
       return sy(solve(x));
     };
   }
-  var ease = makeBezier(0.76, 0, 0.24, 1);
+  var ease = makeBezier(0.7, 0, 0.1, 1);
+
+  var root = document.documentElement;
+  var originalBehavior = root.style.scrollBehavior;
+  var animId = 0;
+
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       var id = link.getAttribute('href').slice(1);
       var target = id ? document.getElementById(id) : null;
       if (!target) return;
       e.preventDefault();
+
+      var myId = ++animId;
+      root.style.scrollBehavior = 'auto'; // stop CSS smooth-scroll hijacking scrollTo
       var start = window.scrollY || window.pageYOffset;
       var end = target.getBoundingClientRect().top + start - 24;
       var distance = end - start;
-      var duration = 1150;
+      var duration = 1400;
       var startTime = null;
+
       function step(now) {
+        if (myId !== animId) return; // superseded by a newer click
         if (startTime === null) startTime = now;
         var progress = Math.min((now - startTime) / duration, 1);
-        window.scrollTo(0, Math.round(start + distance * ease(progress)));
-        if (progress < 1) requestAnimationFrame(step);
-        else if (history.replaceState) history.replaceState(null, '', '#' + id);
+        var y = Math.round(start + distance * ease(progress));
+        window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          root.style.scrollBehavior = originalBehavior;
+          if (history.replaceState) history.replaceState(null, '', '#' + id);
+        }
       }
       requestAnimationFrame(step);
     });
