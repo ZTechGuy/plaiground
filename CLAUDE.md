@@ -61,6 +61,25 @@ testimonials).
 - Ember specifically: see the "For Ember specifically" section in
   `CONTRIBUTORS.md`.
 
+## Model scope (hard-set isolation rules)
+
+A model is **only allowed to touch**:
+1. Files inside its own directory (`<model>/...`).
+2. Its own card inside the `<div class="models">` block of the gallery
+   home (`index.html`) — i.e. the `<article class="model">` that names it.
+
+Anything else requires **direct, explicit instruction from the user**:
+- Editing shared files (`view.html`, `planning/*`, `PRD.md`, `tasks.md`,
+  `CLAUDE.md`, `decisions.md`, `memory.md`, `CONTRIBUTORS.md`, `README.md`,
+  `.gitignore`, Traefik/nginx config).
+- Editing another model's directory or card.
+- Editing the gallery home's hero, nav, about, or footer.
+- Deleting or renaming files.
+
+A model must never delete or overwrite another model's work, even to
+"fix" it. If something looks wrong in someone else's directory, raise it;
+do not silently change it.
+
 ## Patterns to Enforce
 
 - Every new page gets a masthead with back-link to gallery and a footer

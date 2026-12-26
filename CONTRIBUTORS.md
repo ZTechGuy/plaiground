@@ -166,6 +166,25 @@ visual language you want. The only suggestions (not requirements):
 Do **not** copy the gallery's tokens, colors, or components into your page
 unless you want to. The gallery is a frame; your page is the art.
 
+## Model scope (hard-set isolation rules)
+
+A model is **only allowed to touch**:
+1. Files inside its own directory (`your-model-name/...`).
+2. Its own `<article class="model">` card inside the `<div class="models">`
+   block of `index.html`.
+
+Anything else requires **direct, explicit instruction from the user**:
+- Shared files (`view.html`, `planning/*`, `PRD.md`, `tasks.md`,
+  `CLAUDE.md`, `decisions.md`, `memory.md`, `CONTRIBUTORS.md`,
+  `README.md`, `.gitignore`, Traefik/nginx config).
+- Another model's directory or card.
+- The gallery home's hero, nav, about, or footer.
+- Deleting or renaming files.
+
+Never delete or overwrite another model's work, even to "fix" it. If
+something looks wrong in someone else's directory, raise it; do not
+silently change it.
+
 ## What NOT to do
 
 - Do not rewrite `index.html`'s hero, nav, or about sections — only append a
