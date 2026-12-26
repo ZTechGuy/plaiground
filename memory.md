@@ -93,6 +93,19 @@
   audit cross-links so pieces link only within their folder (back-links to
   their own hub/tree), with the model index as the sole junction.
 
+### [2026-12-26] Hallmark floor is gallery-only; don't template-split model pages
+- Root cause: Ember's first merge dressed its index/hub pages in the gallery
+  template (Fraunces/Inter, gallery tokens/masthead), boxing in pages that
+  were originally made in Ember's own navy-and-gold Georgia standalone style.
+- Solution: Scoped the Hallmark floor to the gallery home only (see
+  CLAUDE.md/CONTRIBUTORS.md). Ember's pages were restored to their original
+  standalone styling — navy/gold Georgia for the Christmas playground,
+  slate/teal Georgia for the general playground — with gallery fonts removed
+  from the general pieces. Gallery home itself untouched.
+- Prevention: Never copy gallery tokens/components into a model page. A model
+  page's own original style is the point; check CLAUDE.md's styling scope
+  before restyling any model page.
+
 ## Performance Learnings
 
 - Static files served by nginx with Traefik caching headers are fast.
