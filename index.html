@@ -200,9 +200,7 @@ img { max-width: 100%; display: block; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
 
-  // Cubic-bezier timing function. Control points (0.7, 0, 0.1, 1):
-  // slow start, peak speed around 40-45% of the trip, then ~55% of the
-  // duration spent decelerating over the final few percent of distance.
+  // Cubic-bezier timing function: slow start, brisk middle, long deceleration.
   function makeBezier(x1, y1, x2, y2) {
     var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
     var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -224,7 +222,19 @@ img { max-width: 100%; display: block; }
       return sy(solve(x));
     };
   }
-  var ease = makeBezier(0.7, 0, 0.1, 1);
+  // On touch devices the browser's dynamic toolbar (Safari's URL bar,
+  // Chrome's address bar) collapses the moment scrolling begins, shifting
+  // the viewport by its height. With a deep slow start the content barely
+  // moves while the toolbar vanishes, so it reads as a downward jump
+  // before the scroll. Launch sooner there so the page is already visibly
+  // moving as the toolbar hides; desktop keeps the deeper slow start.
+  // Control points (0.7, 0, 0.1, 1) — desktop: slow start, peak around
+  // 40-45% of the trip, ~55% of the duration spent decelerating.
+  // Control points (0.35, 0, 0.12, 1) — touch: reaches speed by ~30% of
+  // the trip, then a longer ~65% deceleration tail.
+  var touch = window.matchMedia('(pointer: coarse)').matches;
+  var ease = touch ? makeBezier(0.35, 0, 0.12, 1) : makeBezier(0.7, 0, 0.1, 1);
+  var scrollDuration = touch ? 1350 : 1400;
 
   var root = document.documentElement;
   var originalBehavior = root.style.scrollBehavior;
@@ -242,7 +252,7 @@ img { max-width: 100%; display: block; }
       var start = window.scrollY || window.pageYOffset;
       var end = target.getBoundingClientRect().top + start - 24;
       var distance = end - start;
-      var duration = 1400;
+      var duration = scrollDuration;
       var startTime = null;
 
       function step(now) {
